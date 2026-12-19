@@ -1,4 +1,4 @@
-/* ONYX Ember — site public : téléchargement selon l'ordinateur, braises, sommaire, panneau en direct. */
+/* ONYX Ember — site public : téléchargement selon l'ordinateur, version et nouveautés, aide à l'installation, braises, sommaire, vidéo. */
 (() => {
   const root = document.documentElement;
   const rm = root.classList.contains('rm');
@@ -11,15 +11,60 @@
   const ua = navigator.userAgent;
   const isWin = /Windows/i.test(ua);
   const main = $('dlMain'), alt = $('dlAlt'), cap = $('dlCaption');
+  let capBase = 'Pour macOS, puce Apple (M1 à M5)', rel = null;
+  const fileOf = (href) => decodeURIComponent(href.split('/').pop());
+  const mo = (b) => Math.round(b / 1048576) + ' Mo';
+  const paintCaption = () => {
+    if (!cap || !main) return;
+    const size = rel && rel.size[fileOf(main.href)];
+    cap.textContent = capBase + (rel ? ' · Version ' + rel.v : '') + (size ? ' · ' + mo(size) : '') + ' · Gratuit';
+  };
   if (isWin && main && alt) {
     main.href = LINKS.win; $('dlMainText').textContent = 'Télécharger pour Windows';
     alt.href = LINKS.mac; $('dlAltText').textContent = 'Télécharger pour Mac';
-    cap.textContent = 'Pour Windows 10 et 11, Intel ou AMD · Gratuit';
+    capBase = 'Pour Windows 10 et 11, Intel ou AMD'; paintCaption();
     navigator.userAgentData?.getHighEntropyValues?.(['architecture']).then((v) => {
-      if (v.architecture === 'arm') { main.href = LINKS.winArm; cap.textContent = 'Pour Windows 11 sur processeur ARM · Gratuit'; }
+      if (v.architecture === 'arm') { main.href = LINKS.winArm; capBase = 'Pour Windows 11 sur processeur ARM'; paintCaption(); }
     }).catch(() => {});
   } else if (/iPhone|iPad|Android/i.test(ua) && cap) {
-    cap.textContent = 'ONYX Ember s’installe sur un Mac ou un PC · Gratuit';
+    capBase = 'ONYX Ember s’installe sur un Mac ou un PC'; paintCaption();
+  }
+
+  /* ---- Version, taille et nouveautés, lues sur GitHub (les textes fixes restent si c'est indisponible) ---- */
+  const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  (async () => {
+    try { rel = JSON.parse(sessionStorage.getItem('onyx-rel') || 'null'); } catch { rel = null; }
+    if (!rel) {
+      try {
+        const r = await fetch('https://api.github.com/repos/XTSR210/ONYX_RELEASES/releases/latest');
+        if (!r.ok) return;
+        const x = await r.json();
+        rel = { v: String(x.tag_name || '').replace(/^v/, ''), d: x.published_at, body: x.body || '', size: Object.fromEntries((x.assets || []).map((a) => [a.name, a.size])) };
+        try { sessionStorage.setItem('onyx-rel', JSON.stringify(rel)); } catch {}
+      } catch { rel = null; return; }
+    }
+    if (!rel.v) { rel = null; return; }
+    paintCaption();
+    const date = new Date(rel.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const c2 = $('dlCaption2'), sm = rel.size[fileOf(LINKS.mac)], sw = rel.size[fileOf(LINKS.win)];
+    if (c2) c2.textContent = `Version ${rel.v} du ${date}` + (sm ? ` · Mac ${mo(sm)}` : '') + (sw ? ` · Windows ${mo(sw)}` : '') + ' · Gratuit';
+    const items = rel.body.split('\n').filter((l) => /^\s*[-*] /.test(l)).slice(0, 5)
+      .map((l) => '<li>' + esc(l.replace(/^\s*[-*] /, '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</li>');
+    if (items.length && $('news')) { $('newsVer').textContent = rel.v; $('newsList').innerHTML = items.join(''); $('news').hidden = false; }
+  })();
+
+  /* ---- Après le clic sur Télécharger : comment ouvrir l'app la première fois ---- */
+  const help = $('help');
+  if (help && help.showModal) {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href*="/releases/latest/download/"]');
+      if (!a) return;
+      const win = /\.exe$/i.test(a.href);
+      $('helpMac').hidden = win; $('helpWin').hidden = !win; $('helpRetry').href = a.href;
+      setTimeout(() => { if (!help.open) help.showModal(); }, 400);
+    });
+    $('helpClose').addEventListener('click', () => help.close());
+    help.addEventListener('click', (e) => { if (e.target === help) help.close(); });
   }
 
   /* ---- Logos des apps connectées (Simple Icons, CC0) ---- */
@@ -119,74 +164,12 @@
   const hero = $('top');
   if (hero) new IntersectionObserver(([e]) => { if (e.isIntersecting) links.forEach((a) => a.classList.remove('on')); }, { threshold: 0.6 }).observe(hero);
 
-  /* ---- Panneau « en direct » (illustration) ---- */
-  const live = $('live'), body = $('liveBody'), state = $('liveState'), tps = $('liveTps');
-  if (!live || !body) return;
-  const THINK = 'Il veut une lettre de motivation en PDF pour une alternance en maintenance. Je fais un plan court : en-tête, accroche, parcours, motivation, formule de politesse. Ensuite je crée le PDF directement.';
-  const FILE = 'lettre_de_motivation.pdf';
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const el = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; body.appendChild(d); return d; };
-  const fmt = (x) => x.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  let visible = false, running = false;
-
-  const finalState = () => {
-    body.innerHTML = '';
-    el('ln-row', `<span class="k">✦</span><div><strong>A réfléchi 6 s</strong> <span class="mono">≈ 180 tokens</span></div>`);
-    el('ln-row', `<span class="k">☰</span><div class="plan"><strong>Plan</strong><span class="ok">✓ Lire la demande</span><span class="ok">✓ Écrire la lettre</span><span class="ok">✓ Créer le PDF</span></div>`);
-    el('ln-row', `<span class="k">✎</span><div><strong>A écrit</strong> <span class="mono">${FILE}</span> · 46 lignes</div>`);
-    el('ln-row', `<span class="k">✓</span><div><strong>Terminé en 38 s.</strong> Le PDF est sur ton Bureau.</div>`);
-    state.textContent = 'Terminé'; tps.textContent = '14,2 tokens/s';
-  };
-
-  const play = async () => {
-    if (running) return;
-    running = true;
-    while (visible) {
-      body.innerHTML = '';
-      live.classList.add('run');
-      state.textContent = 'Réflexion en cours';
-      const row = el('ln-row', `<span class="k">✦</span><div style="flex:1"><strong>Réflexion</strong> <span class="mono" data-k></span><div class="think" data-t></div></div>`);
-      const k = row.querySelector('[data-k]'), t = row.querySelector('[data-t]');
-      const t0 = performance.now();
-      for (let i = 1; i <= THINK.length && visible; i += 2) {
-        t.textContent = THINK.slice(0, i);
-        const s = (performance.now() - t0) / 1000, tok = Math.round(i / 4);
-        k.textContent = `${Math.max(1, Math.round(s))} s · ≈ ${tok} tokens`;
-        tps.textContent = `${fmt(13.6 + Math.random() * 1.6)} tokens/s`;
-        await wait(28);
-      }
-      if (!visible) break;
-      row.querySelector('strong').textContent = 'A réfléchi 6 s';
-      k.textContent = '≈ 180 tokens';
-      await wait(500);
-      state.textContent = 'Plan';
-      const plan = el('ln-row', `<span class="k">☰</span><div class="plan"><strong>Plan</strong><span>☐ Lire la demande</span><span>☐ Écrire la lettre</span><span>☐ Créer le PDF</span></div>`);
-      const items = plan.querySelectorAll('span');
-      items[0].className = 'ok'; items[0].textContent = '✓ Lire la demande';
-      await wait(700);
-      state.textContent = 'Écrit ' + FILE;
-      const w = el('ln-row', `<span class="k">✎</span><div style="flex:1"><strong>Écrit</strong> <span class="mono">${FILE}</span> · <span data-l>0</span> lignes<div class="bar-p"><i></i></div></div>`);
-      const lines = w.querySelector('[data-l]'), bar = w.querySelector('.bar-p i');
-      for (let n = 1; n <= 46 && visible; n++) {
-        lines.textContent = n; bar.style.width = (n / 46 * 100).toFixed(1) + '%';
-        tps.textContent = `${fmt(13.8 + Math.random() * 1.4)} tokens/s`;
-        if (n === 20) { items[1].className = 'ok'; items[1].textContent = '✓ Écrire la lettre'; }
-        await wait(60);
-      }
-      if (!visible) break;
-      items[2].className = 'ok'; items[2].textContent = '✓ Créer le PDF';
-      w.querySelector('strong').textContent = 'A écrit';
-      await wait(400);
-      el('ln-row', `<span class="k">✓</span><div><strong>Terminé en 38 s.</strong> Le PDF est sur ton Bureau.</div>`);
-      live.classList.remove('run');
-      state.textContent = 'Terminé'; tps.textContent = '14,2 tokens/s';
-      await wait(4200);
-    }
-    live.classList.remove('run');
-    running = false;
-  };
-
-  if (rm) { finalState(); return; }
-  finalState();
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) play(); }, { threshold: 0.45 }).observe(live);
+  /* ---- Vidéo de démonstration : elle ne se charge et ne joue que lorsqu'elle est visible ---- */
+  const vid = $('demoVideo');
+  if (vid) {
+    if (rm) { vid.controls = true; vid.preload = 'metadata'; }
+    else new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { vid.preload = 'auto'; vid.play().catch(() => { vid.controls = true; }); } else vid.pause();
+    }, { threshold: 0.3 }).observe(vid);
+  }
 })();

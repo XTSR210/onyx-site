@@ -17,23 +17,25 @@
 <meta property="og:url" content="https://onyx.ecomsia.fr/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://onyx.ecomsia.fr/">
+<link rel="preconnect" href="https://api.github.com" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX Ember","alternateName":"ONYX","description":"Claude, ChatGPT et une IA locale gratuite dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","url":"https://onyx.ecomsia.fr/","downloadUrl":"https://github.com/XTSR210/ONYX_RELEASES/releases/latest","image":"https://onyx.ecomsia.fr/assets/og.png","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"XTSR"}}</script>
 <script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion: reduce)').matches?' rm':'');</script>
-<link rel="stylesheet" href="assets/site.css">
-<script src="assets/logos.js" defer></script>
-<script src="assets/site.js" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=2">
+<script src="assets/logos.js?v=2" defer></script>
+<script src="assets/site.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
 
 <header class="nav" id="nav">
   <a class="nav-brand" href="#top" aria-label="ONYX Ember, haut de page">
-    <img src="assets/onyx-mark.png" width="28" height="28" alt="">
+    <img src="favicon.png" width="28" height="28" alt="">
     <span class="nav-word">ONYX</span><span class="nav-sub">Ember</span>
   </a>
   <nav class="nav-links" aria-label="Navigation principale">
     <a href="#atelier">L’atelier</a>
-    <a href="#creations">Créations</a>
     <a href="#direct">En direct</a>
+    <a href="#creations">Créations</a>
     <a href="#locale">IA locale</a>
     <a href="#apps">Apps</a>
     <a href="#entreprises">Entreprises</a>
@@ -49,8 +51,8 @@
 <nav class="index" id="index" aria-label="Sections de la page">
   <ol>
     <li><a href="#atelier" data-sec="atelier">L’atelier</a></li>
-    <li><a href="#creations" data-sec="creations">Créations</a></li>
     <li><a href="#direct" data-sec="direct">En direct</a></li>
+    <li><a href="#creations" data-sec="creations">Créations</a></li>
     <li><a href="#locale" data-sec="locale">IA locale</a></li>
     <li><a href="#apps" data-sec="apps">Apps</a></li>
     <li><a href="#entreprises" data-sec="entreprises">Entreprises</a></li>
@@ -136,8 +138,25 @@
   </div>
 </section>
 
+<section class="sec" id="direct">
+  <p class="kicker"><b>02</b> / En direct</p>
+  <h2 class="h2">Tu la vois réfléchir et travailler.</h2>
+  <p class="sub">Sa réflexion, les fichiers qu’elle écrit ligne par ligne, sa vitesse en tokens par seconde et ce qui bloque. Rien ne se passe dans ton dos.</p>
+  <figure class="demo">
+    <video id="demoVideo" muted loop playsinline preload="none" poster="assets/demo-poster.webp" width="1600" height="1000" aria-label="Vidéo : ONYX Ember écrit une lettre de motivation en PDF avec l’IA locale.">
+      <source src="assets/demo.mp4" type="video/mp4">
+    </video>
+    <figcaption id="demoCap">Vraie vidéo de l’app, accélérée ×1,5 · IA locale gratuite sur un Mac</figcaption>
+  </figure>
+  <ul class="facts facts-row">
+    <li><b>Restaurer</b> remet ton projet comme avant la tâche.</li>
+    <li><b>Des questions</b> quand il faut, avec de vrais choix. Aucune si tu le demandes.</li>
+    <li><b>Plusieurs actions d’un coup</b> et un plan coché au fur et à mesure.</li>
+  </ul>
+</section>
+
 <section class="sec" id="creations">
-  <p class="kicker"><b>02</b> / Créations</p>
+  <p class="kicker"><b>03</b> / Créations</p>
   <h2 class="h2">Elle ne fait pas que parler. Elle crée.</h2>
   <p class="sub">Demande un document, un site ou un programme : ONYX crée les vrais fichiers sur ton ordinateur et te dit où ils sont.</p>
   <div class="lineup">
@@ -168,24 +187,6 @@
   </div>
 </section>
 
-<section class="sec split" id="direct">
-  <div class="split-text">
-    <p class="kicker"><b>03</b> / En direct</p>
-    <h2 class="h2">Tu la vois réfléchir et travailler.</h2>
-    <p class="sub">Sa réflexion, les fichiers qu’elle écrit ligne par ligne, sa vitesse en tokens par seconde et ce qui bloque. Rien ne se passe dans ton dos.</p>
-    <ul class="facts">
-      <li><b>Restaurer</b> remet ton projet comme avant la tâche.</li>
-      <li><b>Des questions</b> quand il faut, avec de vrais choix. Aucune si tu le demandes.</li>
-      <li><b>Plusieurs actions d’un coup</b> et un plan coché au fur et à mesure.</li>
-    </ul>
-  </div>
-  <figure class="live" id="live" aria-label="Illustration du panneau en direct d’ONYX">
-    <div class="live-head"><span class="dot"></span><span id="liveState">En attente</span><span class="tps" id="liveTps">0 tokens/s</span></div>
-    <div class="live-body" id="liveBody"></div>
-    <figcaption>Illustration</figcaption>
-  </figure>
-</section>
-
 <section class="sec split rev" id="locale">
   <div class="split-text">
     <p class="kicker"><b>04</b> / IA locale</p>
@@ -197,7 +198,7 @@
       <li><b>Un clic</b> pour charger le modèle, un clic pour libérer la mémoire.</li>
     </ul>
   </div>
-  <figure class="shot"><img src="assets/shot-models.jpg" width="1600" height="1005" loading="lazy" alt="La page Modèles d’ONYX Ember : la liste des modèles et la fiche du modèle choisi, avec la mémoire conseillée."></figure>
+  <figure class="shot"><img src="assets/shot-models.webp" width="1600" height="1005" loading="lazy" decoding="async" alt="La page Modèles d’ONYX Ember : la liste des modèles et la fiche du modèle choisi, avec la mémoire conseillée."></figure>
 </section>
 
 <section class="sec" id="apps">
@@ -205,7 +206,7 @@
   <h2 class="h2">Branchée à tes outils.</h2>
   <p class="sub">Figma, Notion, Stripe, Blender et 39 autres services s’ajoutent en un clic. L’IA s’en sert pour toi.</p>
   <div class="logos" id="logos" aria-label="Exemples de services compatibles"></div>
-  <figure class="shot wide"><img src="assets/shot-mcp.jpg" width="1600" height="1005" loading="lazy" alt="Le catalogue des apps à brancher dans ONYX Ember."></figure>
+  <figure class="shot wide"><img src="assets/shot-mcp.webp" width="1600" height="1005" loading="lazy" decoding="async" alt="Le catalogue des apps à brancher dans ONYX Ember."></figure>
 </section>
 
 <section class="sec biz" id="entreprises">
@@ -242,6 +243,12 @@
     <a class="btn btn-main" href="https://github.com/XTSR210/ONYX_RELEASES/releases/latest/download/ONYX-Studio-macOS-arm64.dmg">Télécharger pour Mac</a>
     <a class="btn btn-ghost" href="https://github.com/XTSR210/ONYX_RELEASES/releases/latest/download/ONYX-Studio-Windows-x64.exe">Télécharger pour Windows</a>
   </div>
+  <p class="caption" id="dlCaption2">Gratuit · Mac et Windows</p>
+  <div class="news" id="news" hidden>
+    <h3 class="news-title">Nouveautés de la version <span id="newsVer"></span></h3>
+    <ul id="newsList"></ul>
+    <a href="https://github.com/XTSR210/ONYX_RELEASES/releases/latest">Toutes les nouveautés</a>
+  </div>
 
   <div class="faq">
     <h3 class="faq-title">Questions fréquentes</h3>
@@ -256,14 +263,33 @@
 
 </main>
 
+<dialog class="help" id="help" aria-labelledby="helpTitle">
+  <h3 id="helpTitle">Ton téléchargement a commencé</h3>
+  <p>Pour ouvrir ONYX Ember la première fois :</p>
+  <ol id="helpMac">
+    <li><span>Ouvre le fichier <b>.dmg</b> téléchargé et glisse <b>ONYX</b> dans le dossier <b>Applications</b>.</span></li>
+    <li><span>Ouvre ONYX. macOS affiche une alerte : clique sur <b>Terminé</b>.</span></li>
+    <li><span>Va dans <b>Réglages Système › Confidentialité et sécurité</b>, clique sur <b>Ouvrir quand même</b>, puis confirme.</span></li>
+  </ol>
+  <ol id="helpWin" hidden>
+    <li><span>Ouvre le fichier <b>.exe</b> téléchargé.</span></li>
+    <li><span>Si Windows affiche « Windows a protégé votre ordinateur », clique sur <b>Informations complémentaires</b>.</span></li>
+    <li><span>Clique sur <b>Exécuter quand même</b> : ONYX s’installe et s’ouvre.</span></li>
+  </ol>
+  <p class="help-alt">L’alerte vient du certificat maison d’ONYX, pas encore reconnu par Apple ni Microsoft. Ensuite, les mises à jour se font toutes seules.</p>
+  <p class="help-alt">Le téléchargement ne démarre pas ? <a id="helpRetry" href="https://github.com/XTSR210/ONYX_RELEASES/releases/latest">Relance-le</a>.</p>
+  <button class="btn btn-main" id="helpClose" type="button" autofocus>J’ai compris</button>
+</dialog>
+
 <footer class="foot">
-  <div class="foot-brand"><img src="assets/onyx-mark.png" width="24" height="24" alt=""><span>ONYX Ember, par XTSR</span></div>
+  <div class="foot-brand"><img src="favicon.png" width="24" height="24" alt="" loading="lazy"><span>ONYX Ember, par XTSR</span></div>
   <nav class="foot-links" aria-label="Liens du pied de page">
     <a href="https://github.com/XTSR210/ONYX_RELEASES/releases">Toutes les versions</a>
     <a href="mailto:contact@ecomsia.fr">Contact</a>
     <a href="https://ecomsia.fr/legal/mentions-legales">Mentions légales</a>
   </nav>
-  <p class="foot-note">Les marques citées appartiennent à leurs propriétaires.</p>
+  <p class="foot-note">Les marques citées appartiennent à leurs propriétaires. Statistiques de visite anonymes, sans cookies.</p>
 </footer>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "646f4e8ddfab4dddbf5f80896f4b094e"}'></script>
 </body>
 </html>
