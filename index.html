@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONYX Ember — ton atelier d’IA, sur ton ordinateur</title>
+<meta name="description" content="ONYX Ember réunit Claude, ChatGPT et une IA locale gratuite dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.">
+<meta name="theme-color" content="#0b0809">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="ONYX Ember — ton atelier d’IA, sur ton ordinateur">
+<meta property="og:description" content="Claude, ChatGPT et une IA locale gratuite dans une seule app. Documents, sites, programmes : elle fait le travail.">
+<meta property="og:image" content="https://onyx.ecomsia.fr/assets/og.png">
+<meta property="og:url" content="https://onyx.ecomsia.fr/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://onyx.ecomsia.fr/">
+<script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion: reduce)').matches?' rm':'');</script>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/logos.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header class="nav" id="nav">
+  <a class="nav-brand" href="#top" aria-label="ONYX Ember, haut de page">
+    <img src="assets/onyx-mark.png" width="28" height="28" alt="">
+    <span class="nav-word">ONYX</span><span class="nav-sub">Ember</span>
+  </a>
+  <nav class="nav-links" aria-label="Navigation principale">
+    <a href="#atelier">L’atelier</a>
+    <a href="#creations">Créations</a>
+    <a href="#direct">En direct</a>
+    <a href="#locale">IA locale</a>
+    <a href="#apps">Apps</a>
+    <a href="#entreprises">Entreprises</a>
+  </nav>
+  <a class="nav-cta" href="#telecharger">Télécharger</a>
+</header>
+
+<div class="frame" aria-hidden="true">
+  <span class="frame-line l"></span><span class="frame-line r"></span>
+  <div class="ruler" id="ruler"><i class="ruler-mark" id="rulerMark"></i></div>
+</div>
+
+<nav class="index" id="index" aria-label="Sections de la page">
+  <ol>
+    <li><a href="#atelier" data-sec="atelier">L’atelier</a></li>
+    <li><a href="#creations" data-sec="creations">Créations</a></li>
+    <li><a href="#direct" data-sec="direct">En direct</a></li>
+    <li><a href="#locale" data-sec="locale">IA locale</a></li>
+    <li><a href="#apps" data-sec="apps">Apps</a></li>
+    <li><a href="#entreprises" data-sec="entreprises">Entreprises</a></li>
+    <li><a href="#telecharger" data-sec="telecharger">Télécharger</a></li>
+  </ol>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<section class="hero" id="top">
+  <canvas class="embers" id="embers" aria-hidden="true"></canvas>
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="orbit" aria-hidden="true">
+    <div class="ring r1"><span class="arc a1"></span>
+      <span class="tile t1" style="--a:18deg"><b>Claude</b></span>
+      <span class="tile t2 ico" style="--a:96deg"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 2v5h5" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="8" y="17.5" font-size="5.6" font-weight="700" fill="currentColor" font-family="inherit">PDF</text></svg></span>
+      <span class="tile t3" style="--a:168deg"><b>IA locale</b></span>
+      <span class="tile t4 ico" style="--a:238deg"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 9h18M9 9v11M15 9v11M3 14.5h18" stroke="currentColor" stroke-width="1.3"/></svg></span>
+      <span class="tile t5 logo" style="--a:300deg" data-logo="figma"></span>
+    </div>
+    <div class="ring r2"><span class="arc a2"></span>
+      <span class="tile t6" style="--a:40deg"><b>ChatGPT</b></span>
+      <span class="tile t7 ico" style="--a:120deg"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="tile t8 logo" style="--a:196deg" data-logo="blender"></span>
+      <span class="tile t9 ico" style="--a:262deg"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M7 9.5h6M7 12.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+      <span class="tile t10 logo" style="--a:330deg" data-logo="notion"></span>
+    </div>
+  </div>
+
+  <div class="hero-in">
+    <div class="word" role="img" aria-label="ONYX">
+      <span class="lt lo"><svg viewBox="0 0 112 100"><path fill="url(#gHi)" fill-rule="evenodd" d="M50 0h12a50 50 0 0 1 0 100H50A50 50 0 0 1 50 0zM50 22h12a28 28 0 0 1 0 56H50a28 28 0 0 1 0-56z"/></svg></span>
+      <span class="lt ln"><svg viewBox="0 0 112 100"><path fill="url(#gHi)" d="M0 100V0h29l61 71V0h22v100H83L22 29v71z"/></svg></span>
+      <span class="lt ly"><svg viewBox="0 0 112 100"><path fill="url(#gHi)" d="M0 0h28l28 34.2L84 0h28L67 55v45H45V55z"/></svg></span>
+      <span class="lt lx">
+        <svg class="xp p1" viewBox="0 0 100 100"><polygon fill="url(#gHi)" points="0,0 0,26.4 73.6,100 100,100"/></svg>
+        <svg class="xp p2" viewBox="0 0 100 100"><polygon fill="url(#gLo)" points="0,0 26.4,0 100,73.6 100,100"/></svg>
+        <svg class="xp p3" viewBox="0 0 100 100"><polygon fill="url(#gHi)" points="0,100 26.4,100 100,26.4 100,0"/></svg>
+        <svg class="xp p4" viewBox="0 0 100 100"><polygon fill="url(#gLo)" points="0,100 0,73.6 73.6,0 100,0"/></svg>
+        <span class="fold f1"></span><span class="fold f2"></span>
+      </span>
+      <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+        <linearGradient id="gHi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f1ed"/><stop offset="1" stop-color="#a39793"/></linearGradient>
+        <linearGradient id="gLo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a2a"/><stop offset="1" stop-color="#120c0c"/></linearGradient>
+      </defs></svg>
+    </div>
+    <p class="ember-label" aria-hidden="true"><span>E</span><span>M</span><span>B</span><span>E</span><span>R</span></p>
+
+    <h1 class="h1"><span class="sr-only">ONYX Ember : </span><span class="w">Ton</span> <span class="w">atelier</span> <span class="w">d’IA,</span> <span class="w">sur</span> <span class="w">ton</span> <span class="w">ordinateur.</span></h1>
+    <p class="lead up">Claude, ChatGPT et une IA locale gratuite dans une seule app. Elle écrit tes documents, crée tes sites et tes programmes, et travaille directement dans tes fichiers.</p>
+    <div class="ctas up">
+      <a class="btn btn-main" id="dlMain" href="https://github.com/XTSR210/ONYX_RELEASES/releases/latest/download/ONYX-Studio-macOS-arm64.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dlMainText">Télécharger pour Mac</span></a>
+      <a class="btn btn-ghost" id="dlAlt" href="https://github.com/XTSR210/ONYX_RELEASES/releases/latest/download/ONYX-Studio-Windows-x64.exe"><span id="dlAltText">Télécharger pour Windows</span></a>
+    </div>
+    <p class="caption up" id="dlCaption">Pour macOS, puce Apple (M1 à M5) · Gratuit</p>
+    <p class="caption-link up"><a href="https://github.com/XTSR210/ONYX_RELEASES/releases">Toutes les versions, dont Windows ARM</a></p>
+  </div>
+
+  <p class="strip up"><span>Gratuit</span><span>Mac et Windows</span><span>IA locale privée</span><span>Mises à jour automatiques</span><span>En français</span></p>
+</section>
+
+<section class="sec" id="atelier">
+  <p class="kicker"><b>01</b> / L’atelier</p>
+  <h2 class="h2">Trois IA. Une seule fenêtre.</h2>
+  <p class="sub">Choisis l’IA qui convient à chaque discussion. Chacune garde ses réglages, et tu passes de l’une à l’autre sans rien perdre.</p>
+  <div class="trio">
+    <article class="ai">
+      <h3>Claude</h3>
+      <p>Le plus capable pour les gros projets : sites complets, programmes, longues tâches.</p>
+      <p class="tags"><span>Ton compte ou ta clé API</span><span>Agent</span></p>
+    </article>
+    <article class="ai">
+      <h3>ChatGPT</h3>
+      <p>Ton compte ChatGPT branché directement dans ONYX, avec ses propres outils.</p>
+      <p class="tags"><span>Ton compte ou ta clé API</span><span>Agent</span></p>
+    </article>
+    <article class="ai ai-local">
+      <h3>IA <em>locale</em></h3>
+      <p>Gratuite et privée : elle tourne sur ton ordinateur, même sans internet.</p>
+      <p class="tags"><span class="hot">Gratuit</span><span>Privé</span><span>Sans compte</span></p>
+    </article>
+  </div>
+</section>
+
+<section class="sec" id="creations">
+  <p class="kicker"><b>02</b> / Créations</p>
+  <h2 class="h2">Elle ne fait pas que parler. Elle crée.</h2>
+  <p class="sub">Demande un document, un site ou un programme : ONYX crée les vrais fichiers sur ton ordinateur et te dit où ils sont.</p>
+  <div class="lineup">
+    <article class="card">
+      <div class="vis vis-doc" aria-hidden="true"><div class="page"><i class="ph"></i><i></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><b>PDF</b></div></div>
+      <h3>Documents</h3>
+      <p>Lettres, CV, rapports : de vrais PDF et Word, mis en page, dans ta langue.</p>
+      <p class="tags"><span>PDF</span><span>Word</span></p>
+    </article>
+    <article class="card">
+      <div class="vis vis-sheet" aria-hidden="true"><div class="sheet"><span>Mois</span><span>Ventes</span><span>Total</span><span>Jan.</span><span>1 240</span><span>1 240</span><span>Fév.</span><span>1 610</span><span>2 850</span><span>Mars</span><span>1 980</span><span class="hl">=SOMME</span></div></div>
+      <h3>Tableaux et présentations</h3>
+      <p>Excel avec formules, PowerPoint avec un titre et des puces par diapositive.</p>
+      <p class="tags"><span>Excel</span><span>PowerPoint</span><span>CSV</span></p>
+    </article>
+    <article class="card">
+      <div class="vis vis-web" aria-hidden="true"><div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="site"><b></b><i></i><i class="s"></i><div class="cols"><span></span><span></span><span></span></div></div></div></div>
+      <h3>Sites web</h3>
+      <p>Plusieurs pages, des photos libres de droits vérifiées, et un aperçu dans l’app.</p>
+      <p class="tags"><span>HTML</span><span>CSS</span><span>Photos</span></p>
+    </article>
+    <article class="card">
+      <div class="vis vis-app" aria-hidden="true"><div class="win small"><div class="bar"><i></i><i></i><i></i><em>Ma calculatrice</em></div><div class="keys"><span>7</span><span>8</span><span>9</span><span>÷</span><span>4</span><span>5</span><span>6</span><span>×</span><span>1</span><span>2</span><span>3</span><span class="hl">=</span></div></div><b class="exe">.exe</b></div>
+      <h3>Vrais programmes</h3>
+      <p>Des apps avec une vraie fenêtre, jusqu’au fichier .exe à lancer sur Windows.</p>
+      <p class="tags"><span>Apps</span><span>.exe</span><span>Scripts</span></p>
+    </article>
+  </div>
+</section>
+
+<section class="sec split" id="direct">
+  <div class="split-text">
+    <p class="kicker"><b>03</b> / En direct</p>
+    <h2 class="h2">Tu la vois réfléchir et travailler.</h2>
+    <p class="sub">Sa réflexion, les fichiers qu’elle écrit ligne par ligne, sa vitesse en tokens par seconde et ce qui bloque. Rien ne se passe dans ton dos.</p>
+    <ul class="facts">
+      <li><b>Restaurer</b> remet ton projet comme avant la tâche.</li>
+      <li><b>Des questions</b> quand il faut, avec de vrais choix. Aucune si tu le demandes.</li>
+      <li><b>Plusieurs actions d’un coup</b> et un plan coché au fur et à mesure.</li>
+    </ul>
+  </div>
+  <figure class="live" id="live" aria-label="Illustration du panneau en direct d’ONYX">
+    <div class="live-head"><span class="dot"></span><span id="liveState">En attente</span><span class="tps" id="liveTps">0 tokens/s</span></div>
+    <div class="live-body" id="liveBody"></div>
+    <figcaption>Illustration</figcaption>
+  </figure>
+</section>
+
+<section class="sec split rev" id="locale">
+  <div class="split-text">
+    <p class="kicker"><b>04</b> / IA locale</p>
+    <h2 class="h2">Gratuite. Privée. Sur ta machine.</h2>
+    <p class="sub">Installe un modèle en un clic : ONYX calcule s’il tournera bien sur ton ordinateur avant de le télécharger. Ensuite, tout reste chez toi.</p>
+    <ul class="facts">
+      <li><b>0 €</b> : aucun abonnement, aucun compte.</li>
+      <li><b>Rien ne sort</b> de ton ordinateur, même sans internet.</li>
+      <li><b>Un clic</b> pour charger le modèle, un clic pour libérer la mémoire.</li>
+    </ul>
+  </div>
+  <figure class="shot"><img src="assets/shot-models.jpg" width="1600" height="1005" loading="lazy" alt="La page Modèles d’ONYX Ember : la liste des modèles et la fiche du modèle choisi, avec la mémoire conseillée."></figure>
+</section>
+
+<section class="sec" id="apps">
+  <p class="kicker"><b>05</b> / Apps connectées</p>
+  <h2 class="h2">Branchée à tes outils.</h2>
+  <p class="sub">Figma, Notion, Stripe, Blender et 39 autres services s’ajoutent en un clic. L’IA s’en sert pour toi.</p>
+  <div class="logos" id="logos" aria-label="Exemples de services compatibles"></div>
+  <figure class="shot wide"><img src="assets/shot-mcp.jpg" width="1600" height="1005" loading="lazy" alt="Le catalogue des apps à brancher dans ONYX Ember."></figure>
+</section>
+
+<section class="sec biz" id="entreprises">
+  <p class="kicker"><b>06</b> / Entreprises</p>
+  <div class="biz-in">
+    <div>
+      <h2 class="h2">Une IA privée pour ton équipe.</h2>
+      <p class="sub">On installe ONYX Ember sur vos postes, on le règle avec vous et on automatise vos tâches répétitives. Avec l’IA locale, vos documents ne quittent pas l’entreprise.</p>
+    </div>
+    <div class="biz-side">
+    <ul class="biz-list">
+      <li>Installation et réglages</li>
+      <li>Formation de l’équipe</li>
+      <li>Automatisations sur mesure</li>
+      <li>Suivi et mises à jour</li>
+    </ul>
+    <div class="biz-cta">
+      <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20Ember%20pour%20mon%20entreprise">Nous écrire</a>
+      <p class="caption">Sur devis, selon la taille de l’équipe</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec start" id="telecharger">
+  <p class="kicker"><b>07</b> / Télécharger</p>
+  <h2 class="h2 big">Allume ton atelier.</h2>
+  <ol class="steps">
+    <li><b>1</b><span><strong>Télécharge ONYX Ember</strong> pour Mac ou Windows, puis installe-le.</span></li>
+    <li><b>2</b><span><strong>Choisis ton IA</strong> : connecte Claude ou ChatGPT, ou installe un modèle local gratuit.</span></li>
+    <li><b>3</b><span><strong>Demande ce que tu veux</strong> : elle crée, tu valides.</span></li>
+  </ol>
+  <div class="ctas">
+    <a class="btn btn-main" href="https://github.com/XTSR210/ONYX_RELEASES/releases/latest/download/ONYX-Studio-macOS-arm64.dmg">Télécharger pour Mac</a>
+    <a class="btn btn-ghost" href="https://github.com/XTSR210/ONYX_RELEASES/releases/latest/download/ONYX-Studio-Windows-x64.exe">Télécharger pour Windows</a>
+  </div>
+
+  <div class="faq">
+    <h3 class="faq-title">Questions fréquentes</h3>
+    <details><summary>ONYX Ember est-il gratuit ?</summary><p>Oui. L’app est gratuite, l’IA locale aussi. Pour Claude et ChatGPT, tu utilises ton propre compte ou ta clé API.</p></details>
+    <details><summary>Mes données restent-elles privées ?</summary><p>Avec l’IA locale, tout reste sur ton ordinateur. Avec Claude ou ChatGPT, tes messages partent chez eux, selon leurs conditions.</p></details>
+    <details><summary>Quel ordinateur faut-il ?</summary><p>Un Mac avec puce Apple (M1 ou plus récent) ou un PC sous Windows 10 ou 11. Pour l’IA locale, ONYX te dit quels modèles tournent bien sur ta machine.</p></details>
+    <details><summary>Pourquoi une alerte au premier lancement ?</summary><p>ONYX est signé avec un certificat maison (XTSR), pas encore reconnu par Apple ni Microsoft. Sur Mac : Réglages Système › Confidentialité et sécurité › Ouvrir quand même. Sur Windows : Informations complémentaires › Exécuter quand même.</p></details>
+    <details><summary>L’IA peut-elle se tromper ?</summary><p>Oui, surtout les petits modèles locaux. Tu vois tout ce qu’elle fait, et le bouton Restaurer remet ton projet comme avant la tâche.</p></details>
+    <details><summary>Comment se font les mises à jour ?</summary><p>Toutes seules : ONYX télécharge la nouvelle version en arrière-plan, te montre la progression et l’installe quand tu le fermes.</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-brand"><img src="assets/onyx-mark.png" width="24" height="24" alt=""><span>ONYX Ember, par XTSR</span></div>
+  <nav class="foot-links" aria-label="Liens du pied de page">
+    <a href="https://github.com/XTSR210/ONYX_RELEASES/releases">Toutes les versions</a>
+    <a href="mailto:contact@ecomsia.fr">Contact</a>
+    <a href="https://ecomsia.fr/legal/mentions-legales">Mentions légales</a>
+  </nav>
+  <p class="foot-note">Les marques citées appartiennent à leurs propriétaires.</p>
+</footer>
+</body>
+</html>
