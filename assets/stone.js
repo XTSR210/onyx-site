@@ -108,7 +108,8 @@ void main(){
   /* ---------- Rendu ---------- */
   const FOV = 34 * Math.PI / 180, DIST = 6, tan = Math.tan(FOV / 2);
   let W = 0, H = 0, q = 1, dpr = 1, slow = 0, seen = 0;
-  const size = () => { W = innerWidth; H = innerHeight; dpr = Math.min(devicePixelRatio || 1, W < 800 ? 2 : 1.6) * q; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
+  // La taille vient du canevas lui-même : sur téléphone il dépasse sous la barre du navigateur, et ne change pas quand elle se replie.
+  const size = () => { W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; dpr = Math.min(devicePixelRatio || 1, W < 800 ? 2 : 1.6) * q; const a = Math.round(W * dpr), b = Math.round(H * dpr); if (a !== cv.width || b !== cv.height) { cv.width = a; cv.height = b; } };
   size(); addEventListener('resize', size, { passive: true });
   const rot = (x, y, z) => {
     const [a, b, c, d, e, f] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)];
@@ -145,5 +146,7 @@ void main(){
     },
   };
   cv.addEventListener('webglcontextlost', () => { STONE.ok = false; root.classList.remove('gl'); });
-  root.classList.add('gl');
+  root.classList.add('gl'); size();
+  // Safari peut mesurer le canevas avant que la feuille de style soit appliquée : on suit sa vraie taille.
+  if (window.ResizeObserver) new ResizeObserver(size).observe(cv); addEventListener('load', size);
 })();

@@ -19,10 +19,10 @@
 <link rel="canonical" href="https://onyx.ecomsia.fr/">
 <link rel="preconnect" href="https://api.github.com" crossorigin>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX Ember","alternateName":"ONYX","description":"Claude, ChatGPT et une IA locale dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","url":"https://onyx.ecomsia.fr/","downloadUrl":"https://github.com/XTSR210/ONYX_EMBER/releases/latest","image":"https://onyx.ecomsia.fr/assets/og.png","publisher":{"@type":"Organization","name":"XTSR"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX BUSINESS","description":"Le pack entreprise d’ONYX : ONYX Team pour les employés, ONYX Core pour le serveur, ONYX Pilot pour le responsable, ONYX HQ pour le suivi.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","url":"https://onyx.ecomsia.fr/#business","publisher":{"@type":"Organization","name":"XTSR"}}]</script>
-<script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion: reduce)').matches?' rm':'');</script>
-<link rel="stylesheet" href="assets/site.css?v=5">
-<script src="assets/stone.js?v=8" defer></script>
-<script src="assets/site.js?v=9" defer></script>
+<script>{const q=(s)=>matchMedia(s).matches;document.documentElement.className='js'+(q('(prefers-reduced-motion: reduce)')||q('(max-height:480px) and (orientation:landscape) and (pointer:coarse)')?' rm':'');}</script>
+<link rel="stylesheet" href="assets/site.css?v=6">
+<script src="assets/stone.js?v=9" defer></script>
+<script src="assets/site.js?v=10" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -88,7 +88,7 @@
       <div class="cap"><h2>C’est prêt.</h2><p>Sur ordinateur et sur téléphone. Un bouton remet tout comme avant si ça ne te plaît pas.</p></div>
     </div>
     <div class="stage" id="stage" aria-hidden="true">
-      <iframe class="app" id="app" src="assets/app/index.html?v=5" title="ONYX Ember" tabindex="-1" loading="lazy" scrolling="no"></iframe>
+      <iframe class="app" id="app" src="assets/app/index.html?v=6" title="ONYX Ember" tabindex="-1" loading="lazy" scrolling="no"></iframe>
       <div class="phone" id="phone"><div class="ph-in" id="phIn"></div></div>
     </div>
   </div>
@@ -99,7 +99,7 @@
   <div class="stick">
     <h2 class="film-t" id="filmT"><span>La vraie</span> <i class="slot" id="s-f" aria-hidden="true"></i> <span>app.</span></h2>
     <div class="screen" id="screen"><i class="rim soft" aria-hidden="true"></i><i class="rim" aria-hidden="true"></i>
-      <video id="demoVideo" muted loop playsinline preload="none" poster="assets/demo-poster.webp" width="1600" height="1000" aria-label="Vidéo : ONYX Ember écrit une lettre de motivation en PDF avec l’IA locale."><source src="assets/demo.mp4" type="video/mp4"></video></div>
+      <video id="demoVideo" muted loop playsinline preload="none" poster="assets/demo-poster.webp" width="1600" height="1000" aria-label="Vidéo : ONYX Ember écrit une lettre de motivation en PDF avec l’IA locale."><source src="assets/demo.mp4" type="video/mp4"></video><button class="vfull" id="filmFull" type="button" aria-label="Voir la vidéo en plein écran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div>
     <p class="sub center" id="filmSub">Ici avec l’IA locale, sur un Mac : ONYX Ember cherche, écrit une lettre et en fait un PDF. Vidéo accélérée 1,5 fois.</p>
   </div>
 </section>
@@ -132,6 +132,8 @@
   <div class="kin" id="kin"><p><span>Elle cherche.</span></p><p><span>Elle écrit.</span></p><p><span>Elle essaie.</span></p><p><span>Elle corrige.</span></p></div>
   <div class="tools-h"><h2 class="h2">Tous ses outils, et à quoi ils servent.</h2><p class="sub">C’est l’IA qui choisit le bon outil au bon moment. Toi, tu vois chaque action et tu peux l’arrêter.</p></div>
 
+  <div class="pn-tabs" id="pnTabs"><button type="button" aria-pressed="false">Chercher</button><button type="button" aria-pressed="false">Créer</button><button type="button" aria-pressed="false">Vérifier</button><button type="button" aria-pressed="false">Décider</button><button type="button" aria-pressed="false">Adapter</button></div>
+  <div class="panels" id="panels">
   <article class="panel" data-panel="cherche">
     <div class="pn-t"><h3>Chercher et comprendre</h3><dl>
       <div><dt>Recherche sur internet</dt><dd>Elle cherche, ouvre les pages et les lit avant de répondre.</dd></div>
@@ -191,6 +193,7 @@
     </dl></div>
     <div class="pn-v v-me" aria-hidden="true"><div class="chips"><span>Coiffeuse</span><span>Nantes</span><span>Tutoie-moi</span><span>Prix en euros</span><span>Phrases courtes</span></div><div class="mods"><span>Claude</span><span class="on">IA locale</span><span>ChatGPT</span></div><div class="dash"><i style="--h:34%"></i><i style="--h:52%"></i><i style="--h:41%"></i><i style="--h:68%"></i><i style="--h:59%"></i><i style="--h:82%"></i><i style="--h:100%"></i></div></div>
   </article>
+  </div>
 </section>
 
 <!-- L'IA locale -->

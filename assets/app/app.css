@@ -471,4 +471,6 @@ body{overflow:hidden;cursor:default}
   .composer .has-cap:not(.pill-folder):not(.pill-model),.composer .ctx-ring,.pv-bar .icon-btn:nth-of-type(n+4):not(:last-child),.composer .has-cap>.pill-cap{display:none!important}
   #chatInput::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .act-shot{width:150px}.act-shot.tall{width:84px}
+  .starter-grid button:nth-child(n+3){display:none}.chat-empty{padding-bottom:18px}.chat-empty .orb{display:none}.chat-empty h2{margin-top:0;font-size:25px}
 }
+@media (max-width:760px) and (max-height:460px){.starter-grid{display:none}}

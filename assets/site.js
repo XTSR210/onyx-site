@@ -7,7 +7,10 @@
   const io = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, out = (k) => 1 - Math.pow(1 - k, 3), inn = (k) => k * k * k;
   const ST = window.STONE && window.STONE.ok ? window.STONE : null;
   root.classList.add('io');
-  let vw = innerWidth, vh = innerHeight, small = vw < 820;
+  // Sur téléphone la barre du navigateur se replie en défilant : on garde la hauteur stable, celle où elle est dépliée.
+  const touch = matchMedia('(hover:none) and (pointer:coarse)').matches, gauge = document.createElement('i'); gauge.style.cssText = 'position:absolute;left:0;top:0;width:0;height:100svh;visibility:hidden'; document.body.append(gauge);
+  const tall = () => (touch && gauge.offsetHeight) || innerHeight;
+  let vw = innerWidth, vh = tall(), small = vw < 820;
   const put = (el, v) => { if (el && el._t !== v) { el._t = v; el.style.transform = v; } };
   const fade = (el, v) => { v = Math.round(v * 200) / 200; if (el && el._o !== v) { el._o = v; el.style.opacity = v; if (el._h === undefined) el._h = Boolean(el.closest('[aria-hidden="true"]') || el.querySelector('a,button')); if (el._h) el.style.visibility = v ? 'visible' : 'hidden'; } };
   const cls = (el, k, on) => { if (el) el.classList.toggle(k, on); };
@@ -24,12 +27,19 @@
   // Le bord d'une scène qui arrive ou qui part se fond dans la pierre au lieu d'être coupé net.
   const soft = (s, pre) => { const post = c01((sy - s.top - s.len) / vh), a = pre < 1 && s.top > 0 ? Math.round(vh * .3 * Math.min(1, (1 - pre) * 3)) : 0, b = post > 0 && post < 1 ? Math.round(vh * .3 * Math.min(1, post * 4)) : 0; if (a === s.mt && b === s.mb) return; s.mt = a; s.mb = b; s.st.classList.toggle('soft', Boolean(a || b)); s.st.style.setProperty('--mt', a + 'px'); s.st.style.setProperty('--mb', b + 'px'); };
   // Cartes et questions : elles montent et se posent, au rythme du défilement.
+  // Distance qui reste avant qu'une scène se pose en haut de l'écran.
+  const gap = (el) => scenes.find((s) => s.el === el).top - Math.min(sy, scrollY);
   let rise = []; const pageTop = (e) => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
   const lift = () => { for (const r of rise) { const k = Math.round(out(seg(sy + vh - r.y, 0, vh * .46)) * 500) / 500; if (k === r.k) continue; r.k = k; r.el.style.translate = k < 1 ? `0 ${((1 - k) * 130).toFixed(1)}px` : ''; r.el.style.scale = k < 1 ? (.93 + .07 * k).toFixed(4) : ''; r.el.style.opacity = k < 1 ? seg(k, 0, .75).toFixed(3) : ''; } };
-  const measure = () => { vw = innerWidth; vh = innerHeight; small = vw < 820; for (const s of scenes) { s.top = s.at.getBoundingClientRect().top + scrollY; s.pre = -1; s.h = s.el.offsetHeight; s.len = s.free ? s.h + vh : Math.max(1, s.h - vh); s.last = -1; } if (!rm) rise = $$('.offer, .news, .faq details').map((el) => ({ el, y: pageTop(el), k: -1 })); };
+  let tops = [];
+  const measure = () => { vw = innerWidth; vh = tall(); small = vw < 820; for (const s of scenes) { s.top = s.at.getBoundingClientRect().top + scrollY; s.pre = -1; s.h = s.el.offsetHeight; s.len = s.free ? s.h + vh : Math.max(1, s.h - (s.st ? s.st.offsetHeight : vh)); s.last = -1; } tops = $$('section[id]').map((e) => [pageTop(e), e.id]); if (!rm) rise = $$('.offer, .news, .faq details').map((el) => ({ el, y: pageTop(el), k: -1 })); };
 
   const gem = (k = 'hq') => ({ x: 0, y: 0, w: 0, f: 0, s: 0, g: 1, rx: 0, ry: 0, rz: 0, a: TINT[k][0], b: TINT[k][1] });
   const slotR = {}, slot = (id) => { const e = slotR[id] ||= $(id), r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
+  // Un X posé dans la page : image du même cristal, née de la même lumière. Sur téléphone il suit le doigt au pixel près, là où le dessin en 3D arriverait une image en retard.
+  const flat = () => small || touch, xds = {}, xd = (id, on) => { const e = xds[id]; if (e && e._on !== on) { e._on = on; e.classList.toggle('born', on); } };
+  if (!rm) for (const [id, k] of Object.entries({ 's-c': 'hq', 's-r0': 'team', 's-r1': 'core', 's-r2': 'pilot', 's-r3': 'hq', 's-t0': 'team', 's-t1': 'core', 's-t2': 'pilot', 's-t3': 'hq', 's-o0': 'hq', 's-o1': 'team', 's-o2': 'core', 's-o3': 'pilot', 's-o4': 'hq', 's-q': 'hq', 's-end': 'face' })) { const at = $(id); if (!at) continue; const e = document.createElement('span'); e.className = 'xd ' + (k === 'face' ? 'hq face' : k); e.innerHTML = '<u></u><b></b><b></b>'; at.append(e); xds[id] = e; }
+  if (!rm) { const o = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) xd(e.target.id, true); }, { threshold: .6 }); for (const id of ['s-o0', 's-o1', 's-o2', 's-o3', 's-o4', 's-q']) if ($(id)) o.observe($(id)); }
   const poses = []; // [section, marge en écrans, pose] : dessinées seulement quand la section est à l'écran
 
   /* ---------- 1. Ouverture ---------- */
@@ -47,9 +57,9 @@
   let rang = false;
   const poseHero = (now) => {
     const r = lx.getBoundingClientRect(), t = ready < 0 ? (now - t0) / 1000 : 0, a = seg(t, .1, 1.7), z = inn(seg(heroP, .12, .95)), k = io(seg(heroP, .14, .7));
-    X0.x = lerp(r.left + r.width / 2, vw / 2, k); X0.y = lerp(r.top + r.height / 2, vh / 2, k); X0.w = lerp(r.width, Math.max(vw, vh) * 3.4, z);
+    X0.x = lerp(r.left + r.width / 2, vw / 2, k); X0.y = lerp(r.top + r.height / 2, vh / 2, k); X0.w = lerp(r.width, small ? vw * 1.9 : Math.max(vw, vh) * 3.4, z);
     X0.s = 1 - a; X0.rx = hero.ry * .32 * (1 - k); X0.ry = hero.rx * .5 * (1 - k); X0.rz = 0; if (!rang && a > .4) { rang = true; ST.ripple(X0.x, X0.y); }
-    X0.g = 1 + 1.7 * (1 - ease5(seg(t, .9, 2.4))) + k * .9; X0.f = ease5(seg(t, .05, .3)) * (1 - seg(heroP, .74, .97)); X0.a = TINT.hq[0]; X0.b = TINT.hq[1];
+    X0.g = 1 + 1.7 * (1 - ease5(seg(t, .9, 2.4))) + k * .9; X0.f = ease5(seg(t, .05, .3)) * (1 - (small ? seg(heroP, .3, .72) : seg(heroP, .74, .97))); X0.a = TINT.hq[0]; X0.b = TINT.hq[1];
     return X0;
   };
 
@@ -100,7 +110,7 @@
         hide(run, home || p >= T.done[0]); const act = p < T.html[0] ? ['Réflexion…', T.think] : p < T.css[0] ? ['Création index.html', T.html] : p < T.test[0] ? ['Création style.css', T.css] : ['Essai de index.html (ordinateur et téléphone)', T.test];
         set(g('runT'), 'textContent', act[0]); set(g('runS'), 'textContent', `${1 + Math.round(seg(p, ...act[1]) * 14)}s`);
         const inH = p < T.css[0], nl = h(hk), nc = c(ck); hide(box, p < T.html[0] || p >= T.test[0]); hide(g('codeH'), !inH); hide(g('codeC'), inH);
-        set(g('liveT'), 'textContent', inH ? `Écrit index.html (${nl} lignes)` : `Écrit style.css (${nc} lignes)`); set(g('liveS'), 'textContent', `${1 + Math.round((inH ? hk : ck) * 14)} s`);
+        set(g('liveT'), 'textContent', inH ? `Écrit index.html (${nl} ligne${nl > 1 ? 's' : ''})` : `Écrit style.css (${nc} ligne${nc > 1 ? 's' : ''})`); set(g('liveS'), 'textContent', `${1 + Math.round((inH ? hk : ck) * 14)} s`);
         // Aperçu : il s'ouvre dès les premières lignes ; sur téléphone il prend toute la fenêtre quand il y a de quoi voir
         cls(d.body, 'show-preview', small ? (hk > .55 && hk < 1) || (ck > .3 && p < T.done[0]) : hk > .03);
         cls(pv, 'raw', hk > 0); for (const [l, el] of byLine) cls(el, 'on', hk >= 1 || (hk > 0 && nl > l)); for (let i = 1; i <= 9; i++) cls(pv, 's' + i, ck >= 1 || (ck > 0 && nc > i + 1));
@@ -118,7 +128,7 @@
     };
     frame.addEventListener('load', boot); boot();
     scene(live, (p, pre) => {
-      const e = out(seg(pre, .3, 1)); put(frame, small ? '' : `translate(-50%,-50%) perspective(1600px) rotateX(${((1 - e) * 34).toFixed(2)}deg) scale(${((.74 + .26 * e) * fit).toFixed(4)})`); fade(frame, seg(pre, .3, .62));
+      const e = out(seg(pre, .3, 1)), far = vh * .165, w = !small ? 0 : rm ? 1 : 1 - c01(gap(live) / far); put(frame, small ? (w >= 1 ? '' : `scale(${(.78 + .22 * w).toFixed(4)})`) : `translate(-50%,-50%) perspective(1600px) rotateX(${((1 - e) * 34).toFixed(2)}deg) scale(${((.74 + .26 * e) * fit).toFixed(4)})`); fade(frame, small ? seg(w, 0, .4) : seg(pre, .3, .62));
       let ci = 0; while (ci < caps.length - 1 && p >= marks[ci + 1]) ci++; if (ci !== capAt) { caps.forEach((c, i) => { c.classList.toggle('on', i === ci); c.classList.toggle('past', i < ci); }); capAt = ci; }
       last = p; W?.(p);
       const f = out(seg(p, .865, .94)); fade(phone, seg(p, .865, .9)); put(phone, `translate3d(${((1 - f) * 220).toFixed(1)}px,${((1 - f) * 60).toFixed(1)}px,0) rotate(${((1 - f) * 14 + (small ? 0 : 3)).toFixed(2)}deg)`);
@@ -135,11 +145,13 @@
     scene($('film'), (p, pre) => {
       filmP = p; filmPre = pre; if (rm) return; if (pre > 0 && vid.preload !== 'auto') vid.preload = 'auto';
       const k = inn(seg(p, .1, .32)), e = out(seg(pre, .3, 1)), dx = small ? 30 : 58; put(W1, `translate3d(${(-(1 - e) * 4 - k * dx).toFixed(2)}vw,0,0)`); put(W2, `translate3d(${((1 - e) * 4 + k * dx).toFixed(2)}vw,0,0)`); fade(T, seg(pre, .3, .75) * (1 - seg(p, .1, .19)));
-      fade(box, seg(p, .2, .212)); fade(rims[0], seg(p, .6, .7)); fade($('filmSub'), seg(p, .64, .72));
+      fade(box, seg(p, .2, .212)); fade(rims[0], seg(p, .6, .7)); fade($('filmFull'), seg(p, .62, .7)); fade($('filmSub'), seg(p, .64, .72));
       const on = p > .3 && p < 1; if (on !== playing) { playing = on; if (on) { vid.play().catch(() => { vid.controls = true; }); } else vid.pause(); }
     }, { mood: [-.55, 1.2] });
-    const size = () => { const [x, y, w] = slot('screen'); return [x, y, w, w / 1.6]; };
-    poses.push([$('film'), .9, (now) => { const [x, y, w] = slot('s-f'), [bx, by, bw, bh] = size(), k = io(seg(filmP, .05, .21)), u = io(seg(filmP, .24, .46)); return [Object.assign(G, { x: lerp(x, bx, k), y: lerp(y, by, k), w: lerp(w, Math.min(bh * .91, bw), k), f: seg(filmPre, .3, .4) * (1 - seg(filmP, .37, .46)), s: 1 - seg(filmPre, .35, .95), g: 1 + k * 2, ry: (1 - k) * (Math.sin(now / 1500) * .28 + hero.rx * .3), rx: (1 - k) * Math.cos(now / 1900) * .14 + k * -.32 * (1 - u), rz: k * .08 * (1 - u) })]; }]);
+    // Sur téléphone le cadre est plus étroit que la vidéo : il suit l'action.
+    let pan = -1; vid.addEventListener('timeupdate', () => { const t = vid.currentTime, x = t < 1 ? 72 : t < 7 ? 56 : t < 9.2 ? 82 : t < 23.4 ? 56 : 50; if (x !== pan) { pan = x; vid.style.objectPosition = small ? x + '% 50%' : ''; } });
+    const size = () => { const r = box.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }, near = () => small ? seg(filmPre, .8, 1) : filmPre;
+    poses.push([$('film'), .9, (now) => { const [x, y, w] = slot('s-f'), [bx, by, bw, bh] = size(), k = io(seg(filmP, .05, .21)), u = io(seg(filmP, .24, .46)); return [Object.assign(G, { x: lerp(x, bx, k), y: lerp(y, by, k), w: lerp(w, Math.min(bh * .91, bw), k), f: seg(near(), .3, .4) * (1 - seg(filmP, .37, .46)), s: 1 - seg(near(), .35, .95), g: 1 + k * 2, ry: (1 - k) * (Math.sin(now / 1500) * .28 + hero.rx * .3), rx: (1 - k) * Math.cos(now / 1900) * .14 + k * -.32 * (1 - u), rz: k * .08 * (1 - u) })]; }]);
     // La fente suit le X affiché, image par image : mêmes traits, même centre, même perspective. Puis elle rejoint les coins de la vidéo.
     slit = () => {
       if (rm) return; const p = filmP, key = p <= .19 ? 0 : p >= .66 ? 1 : p; if (key === was && key !== p) return; was = key; if (!key) return;
@@ -166,7 +178,7 @@
 
   /* ---------- 5. Outils : les mots traversent l'écran, puis les panneaux se lèvent et s'empilent ---------- */
   const kin = $('kin');
-  if (kin) scene(kin, (p) => { if (rm) return; [...kin.children].forEach((l, i) => { const q = seg(p, .02 + i * .06, .74 + i * .07), d = i % 2 ? -1 : 1; put(l.firstElementChild, `translate3d(${(d * (44 - 74 * q)).toFixed(2)}vw,0,0)`); l.style.setProperty('--f', (seg(q, .3, .72) * 104).toFixed(1) + '%'); }); }, { free: true, mood: [1.25, 1.1] });
+  if (kin) scene(kin, (p) => { if (rm) return; [...kin.children].forEach((l, i) => { const d = i % 2 ? -1 : 1; if (small) { put(l.firstElementChild, `translate3d(${(d * 100 * (1 - out(seg(p, .05 + i * .05, .36 + i * .05)))).toFixed(2)}vw,0,0)`); l.style.setProperty('--f', (seg(p, .3 + i * .05, .52 + i * .06) * 104).toFixed(1) + '%'); return; } const q = seg(p, .02 + i * .06, .74 + i * .07); put(l.firstElementChild, `translate3d(${(d * (44 - 74 * q)).toFixed(2)}vw,0,0)`); l.style.setProperty('--f', (seg(q, .3, .72) * 104).toFixed(1) + '%'); }); }, { free: true, mood: [1.25, 1.1] });
   const panels = $$('.panel');
   panels.forEach((el, i) => {
     const next = panels[i + 1]; let up = 0, back = 0; if (rm) return;
@@ -174,14 +186,24 @@
     scene(el, (p) => { if (small) return; up = out(seg(p, .02, .46)); draw(); }, { free: true, mood: [1.25 - i * .32, 1 + i * .06] }); if (next) scene(next, (p) => { if (small) return; back = seg(p, 0, .5); draw(); }, { free: true });
   });
 
+  // Sur téléphone, les cinq panneaux se font glisser ; les onglets y mènent et suivent.
+  const deck = $('panels'), tabs = $$('#pnTabs button');
+  if (deck && tabs.length) {
+    let cur = -1; const mark = (i) => { if (i === cur) return; cur = i; tabs.forEach((t, n) => t.setAttribute('aria-pressed', String(n === i))); $('pnTabs').style.setProperty('--i', i); };
+    const gap = () => panels[1].offsetLeft - panels[0].offsetLeft; mark(0);
+    deck.addEventListener('scroll', () => mark(Math.max(0, Math.min(tabs.length - 1, Math.round(deck.scrollLeft / (gap() || 1))))), { passive: true });
+    tabs.forEach((t, i) => t.addEventListener('click', () => deck.scrollTo({ left: i * gap(), behavior: rm ? 'auto' : 'smooth' })));
+  }
+  if ($('filmFull')) $('filmFull').addEventListener('click', () => { const go = vid.requestFullscreen || vid.webkitEnterFullscreen; if (go) { vid.play().catch(() => {}); go.call(vid); } });
+
   /* ---------- 6. IA locale ---------- */
   if ($('locale')) {
     const TX = 'Voici le résumé de ton contrat. Il dure un an et se renouvelle tout seul, sauf si tu préviens deux mois avant la fin. Le prix peut augmenter une fois par an, de 3 % au plus. Le point à surveiller : les frais de résiliation, article 9.', ty = typer($('ltxt'), TX), arcs = $$('#wifi path:not(.cut)'), G = gem(); let P = 0, lit = false;
-    poses.push([$('locale'), 0, (now) => { const [x, y, w] = slot('s-l'); return [Object.assign(G, { x, y, w, f: seg(P, .46, .48), g: 1.1 + 2 * (1 - seg(P, .5, .68)), s: 1 - seg(P, .46, .62), ry: Math.sin(now / 1300) * .28 + hero.rx * .3, rx: Math.cos(now / 1700) * .16 })]; }]);
-    scene($('locale'), (p) => {
+    poses.push([$('locale'), 0, (now) => { const [x, y, w] = slot('s-l'); return [Object.assign(G, { x, y, w, f: seg(P, .46, .48) * (small ? 1 - seg(P, .92, 1) : 1), g: 1.1 + 2 * (1 - seg(P, .5, .68)), s: 1 - seg(P, .46, .62), ry: Math.sin(now / 1300) * .28 + hero.rx * .3, rx: Math.cos(now / 1700) * .16 })]; }]);
+    scene($('locale'), (p, pre) => {
       P = p; if (!rm) { fade($('wifi').firstElementChild, 1 - seg(p, .42, .46)); if (p > .47 !== lit) { lit = !lit; if (lit && ST) { const [x, y] = slot('s-l'); ST.ripple(x, y); } } }
       const o = seg(p, .12, .34); arcs.forEach((a, i) => { a.style.opacity = 1 - c01(o * 3 - i) * .88; }); $('wifi').style.setProperty('--cut', seg(p, .3, .4).toFixed(3)); cls($('wifi'), 'off', p > .36);
-      if (!rm) { const a = $('cutA'), b = $('cutB'); fade(a, seg(p, 0, .06) * (1 - seg(p, .4, .46))); put(a, `translate3d(0,${(40 * (1 - out(seg(p, 0, .08))) - 60 * inn(seg(p, .4, .47))).toFixed(1)}px,0)`); fade(b, seg(p, .46, .53)); put(b, `translate3d(0,${(60 * (1 - out(seg(p, .46, .55)))).toFixed(1)}px,0) scale(${(.94 + .06 * out(seg(p, .46, .55))).toFixed(3)})`); fade($('localSub'), seg(p, .84, .92)); }
+      if (!rm) { const a = $('cutA'), b = $('cutB'), q = small ? seg(pre, .45, .85) : seg(p, 0, .06); fade(a, q * (1 - seg(p, .4, .46))); put(a, `translate3d(0,${(40 * (1 - out(small ? q : seg(p, 0, .08))) - 60 * inn(seg(p, .4, .47))).toFixed(1)}px,0)`); fade(b, seg(p, .46, .53)); put(b, `translate3d(0,${(60 * (1 - out(seg(p, .46, .55)))).toFixed(1)}px,0) scale(${(.94 + .06 * out(seg(p, .46, .55))).toFixed(3)})`); fade($('localSub'), seg(p, .84, .92)); }
       const k = seg(p, .06, .86); ty(k); $('ltok').textContent = k > 0 && k < 1 ? 52 + Math.round(6 * Math.abs(Math.sin(p * 70))) : k >= 1 ? 57 : 0;
       if (ST) ST.want = p > .34 && p < .46 ? .4 : 1;
     }, { mood: [.1, .75] });
@@ -194,7 +216,7 @@
   const tone = (h) => { if (!h) return 'eeeaf7'; const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return .3 * r + .59 * g + .11 * b < .27 ? 'eeeaf7' : h; };
   const icon = (a) => a[4] ? `<img src="${a[4]}" alt="" width="28" height="28" decoding="async">` : `<svg viewBox="0 0 24 24"><path d="${a[3]}"/></svg>`;
   const buildWall = () => {
-    const A = window.ONYX_APPS || [], list = small ? A.filter((_, i) => i % 2 === 0) : A; 
+    const A = window.ONYX_APPS || [], few = (n) => { const by = {}, L = []; for (const a of A) (by[a[1]] ||= []).push(a); for (let i = 0; L.length < n && i < A.length; i++) for (const k in by) if (by[k][i] && L.length < n) L.push(by[k][i]); return L; }, list = small ? few(49) : A;
     const order = list.map((a, i) => [((i * 53) % list.length), a]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
     wall.innerHTML = order.map((a) => `<i style="--c:#${tone(a[2])}" data-c="${a[1]}">${icon(a)}</i>`).join('');
     tiles = [...wall.children].map((el, i) => { const s = Math.sin(i * 12.9898) * 43758.5453, r = s - Math.floor(s), s2 = Math.sin(i * 78.233) * 12543.123, r2 = s2 - Math.floor(s2); return { el, x: (r - .5) * 2.4, y: (r2 - .5) * 2.2, z: -900 - r * 2200, a: (r2 - .5) * 240, d: r * .55, c: el.dataset.c }; });
@@ -206,7 +228,7 @@
     scene($('integrations'), (p, pre) => {
       const g = seg(p + (pre - 1) * .2, -.12, .36);
       for (const t of tiles) { const k = rm ? 1 : out(c01(g * 1.55 - t.d)); put(t.el, k >= 1 ? '' : `translate3d(${(t.x * vw * .6 * (1 - k)).toFixed(0)}px,${(t.y * vh * .6 * (1 - k)).toFixed(0)}px,${(t.z * (1 - k)).toFixed(0)}px) rotate(${(t.a * (1 - k)).toFixed(0)}deg)`); const o = Math.round(seg(k, .05, .6) * 20) / 20; if (t.o !== o) { t.o = o; t.el.style.opacity = o; } }
-      put(wall, rm ? '' : `rotateX(${(26 - 16 * g + 6 * seg(p, .42, 1)).toFixed(2)}deg) rotateZ(${(-7 + 7 * g).toFixed(2)}deg) translateY(${(-40 * seg(p, .42, 1)).toFixed(1)}px)`);
+      put(wall, rm ? '' : small ? `rotateX(${(26 - 26 * g).toFixed(2)}deg) rotateZ(${(-7 + 7 * g).toFixed(2)}deg)` : `rotateX(${(26 - 16 * g + 6 * seg(p, .42, 1)).toFixed(2)}deg) rotateZ(${(-7 + 7 * g).toFixed(2)}deg) translateY(${(-40 * seg(p, .42, 1)).toFixed(1)}px)`);
       const s = seg(p, .46, .84), i = s <= 0 || s >= 1 ? 0 : 1 + Math.min(3, Math.floor(s * 4)), k = i ? (s * 4) % 1 : 0, w = words[i][0], n = Math.round(c01(k * 2.4) * w.length); if (i !== wi || n !== wk) { wi = i; wk = n; ft.textContent = w.slice(0, n); const lit = i && n >= w.length; wall.classList.toggle('pick', Boolean(lit)); for (const t of tiles) t.el.classList.toggle('hot', Boolean(lit) && words[i][1].includes(t.c)); }
       $$('#own li').forEach((l, n) => cls(l, 'on', rm || p > .85 + n * .035));
     });
@@ -220,6 +242,12 @@
     const apps = $$('.bz-app'); $$('.beat i').forEach((e, i) => e.style.setProperty('--n', i));
     scene(biz, (p, pre) => {
       bizP = p; bizPre = seg(pre, .3, .8); if (rm) return;
+      // Sur téléphone : le pack, les quatre apps, puis le schéma. Chaque X naît à sa place, aucun ne traverse l'écran.
+      if (small) {
+        const op = $('bzOpen'), k = seg(p, .2, .27), m = $('bzMap'), row = $('bzRow'); fade(op, seg(pre, .35, .75) * (1 - k)); put(op, `scale(${(1 + .12 * inn(k)).toFixed(3)})`); op.style.setProperty('--sp', (1 - out(seg(pre, .35, .9))).toFixed(3)); xd('s-c', pre > .6 && p < .22);
+        fade(row, seg(p, .25, .31) * (1 - seg(p, .58, .64))); fade(m, seg(p, .625, .69)); m.style.setProperty('--l', out(seg(p, .69, .85)).toFixed(3)); cls(m, 'on', p > .83); fade($('bzMini'), 0); apps.forEach((a) => fade(a, 0));
+        for (let i = 0; i < 4; i++) { xd('s-r' + i, p > .245 + i * .02 && p < .6); xd('s-t' + i, p > .635 + i * .02); } return;
+      }
       const op = $('bzOpen'), k = seg(p, .085, .13); fade(op, seg(pre, .45, .95) * (1 - k)); put(op, `scale(${(1 + .25 * inn(k)).toFixed(3)})`); op.style.setProperty('--sp', (1 - out(seg(pre, .35, 1))).toFixed(3));
       fade($('bzRow'), seg(p, .13, .165) * (1 - seg(p, .195, .22))); fade($('bzMini'), seg(p, .225, .25) * (1 - seg(p, .815, .835)));
       apps.forEach((a, i) => { const s = F0 + i * FL, q = seg(p, s + .012, s + .055), z = seg(p, s + FL - .022, s + FL + .004); fade(a, q * (1 - z)); const t = a.firstElementChild, u = a.lastElementChild; put(t, `translate3d(${(-70 * (1 - out(q)) - 50 * inn(z)).toFixed(1)}px,0,0)`); put(u, `perspective(1200px) translate3d(${(120 * (1 - out(q)) + 70 * inn(z)).toFixed(1)}px,${(40 * (1 - out(q))).toFixed(1)}px,0) rotateY(${(-26 * (1 - out(q)) - 8).toFixed(2)}deg) rotateX(4deg)`); cls(a, 'on', q > .6 && z < .9); cls(a, 'near', q > 0 && z < 1); });
@@ -227,6 +255,7 @@
     });
   }
   const poseBiz = (now) => {
+    if (small) { ST.goal = TINT.hq; return []; }
     const p = bizP, t = now / 1000, foc = c01((p - F0) / (FL * 4)) * 4, fi = Math.min(3, Math.floor(foc));
     GEM.forEach((g, i) => {
       // Étapes : ensemble au centre, en ligne, chacune en grand à son tour, puis à sa place dans le schéma.
@@ -253,12 +282,12 @@
   /* ---------- 10. L'offre et les questions : des X en 3D qui réagissent ---------- */
   if ($('s-o0')) {
     const G = ['hq', 'team', 'core', 'pilot', 'hq'].map(gem), hov = [0, 0], cards = $$('.offer'); if (!rm) cards.forEach((c, i) => { c.addEventListener('pointerenter', () => { hov[i] = 1; }); c.addEventListener('pointerleave', () => { hov[i] = 0; }); });
-    const turn = [0, 0]; poses.push([$('obtenir'), .2, (now) => { hov.forEach((h, i) => { turn[i] += (h - turn[i]) * .08; }); return G.map((g, i) => { const [x, y, w] = slot('s-o' + i), h = turn[i ? 1 : 0], seen = seg(vh - y, 0, vh * .3); return Object.assign(g, { x, y, w: w * (1 + h * .08), f: seg(seen, 0, .2), s: 1 - seen, ry: Math.sin(now / 1200 + i) * .26 * (1 - h), rx: Math.cos(now / 1500 + i) * .12 * (1 - h), g: .9 + h * 1.1 }); }); }]);
+    const turn = [0, 0]; poses.push([$('obtenir'), .2, (now) => { if (flat()) return []; hov.forEach((h, i) => { turn[i] += (h - turn[i]) * .08; }); return G.map((g, i) => { const [x, y, w] = slot('s-o' + i), h = turn[i ? 1 : 0], seen = seg(vh - y, 0, vh * .3); return Object.assign(g, { x, y, w: w * (1 + h * .08), f: seg(seen, 0, .2), s: 1 - seen, ry: Math.sin(now / 1200 + i) * .26 * (1 - h), rx: Math.cos(now / 1500 + i) * .12 * (1 - h), g: .9 + h * 1.1 }); }); }]);
     scene($('obtenir'), () => {}, { free: true, mood: [.55, 1] });
   }
   if ($('s-q')) {
     const G = gem(); let hit = -1e6; $$('.faq details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) { hit = performance.now(); if (ST && !rm) { const [x, y] = slot('s-q'); ST.ripple(x, y); } } }));
-    poses.push([$('questions'), .2, (now) => { const [x, y, w] = slot('s-q'), h = Math.exp(-(now - hit) / 420), k = seg(vh - y, vh * .06, vh * .5); return [Object.assign(G, { x, y, w: w * (1 + h * .06), f: seg(k, 0, .2), s: 1 - k, g: 1 + h * 2.2, ry: Math.sin(now / 1900) * .34 + hero.rx * .3, rx: Math.cos(now / 2100) * .14 })]; }]);
+    poses.push([$('questions'), .2, (now) => { if (flat()) return []; const [x, y, w] = slot('s-q'), h = Math.exp(-(now - hit) / 420), k = seg(vh - y, vh * .06, vh * .5); return [Object.assign(G, { x, y, w: w * (1 + h * .06), f: seg(k, 0, .2), s: 1 - k, g: 1 + h * 2.2, ry: Math.sin(now / 1900) * .34 + hero.rx * .3, rx: Math.cos(now / 2100) * .14 })]; }]);
     scene($('questions'), () => {}, { free: true, mood: [-.7, 1.15] });
   }
 
@@ -267,10 +296,14 @@
     const G = gem(), L = [...$('endWord').children]; let P = 0, done = false;
     scene($('fin'), (p, pre) => {
       if (rm) return; P = c01(pre * .3 + p * .7);
+      if (small) {
+        const e = pre * .6 + p * .4; xd('s-end', pre > .55); L.slice(0, 3).forEach((l, i) => { const k = out(seg(e, .4 + i * .05, .64 + i * .04)), f = 1 - k; put(l, f ? `translate3d(${([-60, -20, -12][i] * f).toFixed(2)}vw,${([10, -50, 46][i] * f).toFixed(2)}vh,0) rotate(${([-50, 24, 40][i] * f).toFixed(1)}deg) scale(${(1 + 1.2 * f).toFixed(3)})` : ''); fade(l, seg(e, .4 + i * .05, .5 + i * .05)); });
+        const t = seg(e, .68, .8); fade($('endT'), t); put($('endT'), `translate3d(0,${((1 - out(t)) * 40).toFixed(1)}px,0)`); return;
+      }
       L.slice(0, 3).forEach((l, i) => { const k = out(seg(P, .6 + i * .05, .86 + i * .025)), f = 1 - k; put(l, f ? `translate3d(${([-60, -20, -12][i] * f).toFixed(2)}vw,${([10, -70, 64][i] * f).toFixed(2)}vh,0) rotate(${([-50, 24, 40][i] * f).toFixed(1)}deg) scale(${(1 + 1.6 * f).toFixed(3)})` : ''); fade(l, seg(P, .6 + i * .05, .72 + i * .05)); });
       const t = seg(P, .86, .95); fade($('endT'), t); put($('endT'), `translate3d(0,${((1 - out(t)) * 46).toFixed(1)}px,0)`); if (P > .65 !== done) { done = !done; if (done && ST) { const [x, y] = slot('s-end'); ST.ripple(x, y); } }
     }, { mood: [0, 1] });
-    poses.push([$('fin'), .34, (now) => { const [x, y, w] = slot('s-end'), k = io(seg(P, .43, .66)), e = 1 - k; return [Object.assign(G, { x: lerp(vw / 2, x, k), y: lerp(vh / 2, y, k), w: lerp(Math.min(vh, vw) * .74, w, k), f: seg(P, .22, .26), s: 1 - seg(P, .22, .46), ry: hero.rx * .4, rx: hero.ry * .25, g: 1 + 1.5 * e + 1.8 * Math.max(0, 1 - Math.abs(P - .67) * 12) })]; }]);
+    poses.push([$('fin'), .34, (now) => { if (small) return []; const [x, y, w] = slot('s-end'), k = io(seg(P, .43, .66)), e = 1 - k; return [Object.assign(G, { x: lerp(vw / 2, x, k), y: lerp(vh / 2, y, k), w: lerp(Math.min(vh, vw) * .74, w, k), f: seg(P, .22, .26), s: 1 - seg(P, .22, .46), ry: hero.rx * .4, rx: hero.ry * .25, g: 1 + 1.5 * e + 1.8 * Math.max(0, 1 - Math.abs(P - .67) * 12) })]; }]);
   }
 
   /* ---------- Moteur ---------- */
@@ -292,7 +325,7 @@
   const tick = (now) => {
     raf = 0; const dt = Math.min(60, now - last); last = now; if (ready >= 0 && ((ready = dt < 26 ? ready + 1 : ready) > 5 || now - t0 > 900)) { ready = -1; t0 = now; } const d = scrollY - sy; sy = Math.abs(d) < .4 || rm || Math.abs(d) > vh * 6 ? scrollY : sy + d * (1 - Math.exp(-dt / 85));
     let mood = null;
-    for (const s of scenes) { const p = rm ? 1 : c01((sy - s.top + (s.free ? vh : 0)) / s.len), pre = rm ? 1 : c01((sy - s.top) / (vh * .8) + 1); if (p !== s.last || pre !== s.pre) { s.last = p; s.pre = pre; s.fn(p, pre); } if (s.st) soft(s, pre); if (s.mood && sy >= s.top - vh * .55) mood = s.mood; }
+    for (const s of scenes) { const p = rm ? 1 : c01((sy - s.top + (s.free ? vh : 0)) / s.len), pre = rm ? 1 : c01((sy - s.top) / (vh * .8) + 1); if (p !== s.last || pre !== s.pre) { s.last = p; s.pre = pre; s.fn(p, pre); } if (s.st) { if (small) { const on = scrollY >= s.top - 80; if (on !== s.in) { s.in = on; cls(s.el, 'in', on); } } else soft(s, pre); } if (s.mood && sy >= s.top - vh * .55) mood = s.mood; }
     lift(); const hx = c01(sy / Math.max(1, document.documentElement.scrollHeight - vh)); if (bar) put(bar, `scaleX(${hx.toFixed(4)})`);
     hero.rx += (hero.tx - hero.rx) * .06; hero.ry += (hero.ty - hero.ry) * .06;
     if (ST && ST.ok) {
@@ -306,7 +339,17 @@
     if (slit) slit();
   };
   const kick = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { measure(); kick(); }, { passive: true });
+  // Après une rotation, la page reprend à la section quittée.
+  let back = history.state && history.state.at, leaving = false;
+  if (back) { const go = () => { const e = $(back); if (e) scrollTo({ top: pageTop(e), behavior: 'instant' }); }; addEventListener('load', () => { measure(); go(); requestAnimationFrame(go); setTimeout(() => { if (leaving) return; go(); back = null; history.replaceState(null, ''); }, 500); }); }
+  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => {
+    if (leaving || touch && innerWidth === vw) return;
+    // Téléphone couché : l'écran est trop bas pour les scènes épinglées. La page repart en version simple, à la même section, et inversement.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(max-height:480px) and (orientation:landscape) and (pointer:coarse)').matches !== rm) {
+      leaving = true; const at = tops.filter((t) => t[0] <= sy + vh * .4).pop(); history.scrollRestoration = 'manual'; history.replaceState({ at: back || (at ? at[1] : 'top') }, '', location.pathname); location.reload(); return;
+    }
+    measure(); kick();
+  }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); });
   addEventListener('load', () => { measure(); kick(); }); measure(); kick(); if (document.fonts?.ready) document.fonts.ready.then(() => { measure(); kick(); });
   if ('ResizeObserver' in window) { let h = 0; new ResizeObserver(() => { const n = document.body.offsetHeight; if (Math.abs(n - h) > 2) { h = n; measure(); kick(); } }).observe(document.body); }

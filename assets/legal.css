@@ -60,6 +60,8 @@
   .lg-a dl div{grid-template-columns:1fr}.lg-a p,.lg-a li,.lg-a dd{font-size:17px}.law{padding:20px 18px 6px;border-radius:14px}
   .lg-n a{padding-inline:20px}
 }
+/* Sur un écran tactile, un voile fixe en bas fait peindre à Safari une bande unie sous sa barre. */
+@media (max-width:819px),(hover:none) and (pointer:coarse){.dusk{display:none}}
 @media (max-width:900px) and (orientation:portrait){
   .lg-h{grid-template-columns:minmax(0,1fr);align-content:end}
   .lg-h>.slot{grid-area:auto;width:min(48vw,26vh);width:min(48vw,26svh);margin:0 5vw min(5vh,40px) 0}
