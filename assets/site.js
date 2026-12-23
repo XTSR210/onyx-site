@@ -125,18 +125,29 @@
   }
 
   /* ---------- 3. La vidéo s'ouvre à travers le X ---------- */
-  const xClip = (t) => { const a = t.toFixed(2), b = (50 - t).toFixed(2), c = (100 - t).toFixed(2), d = (50 + t).toFixed(2); return `polygon(0 0,${a}% 0,50% ${b}%,${c}% 0,100% 0,100% ${a}%,${d}% 50%,100% ${c}%,100% 100%,${c}% 100%,50% ${d}%,${a}% 100%,0 100%,0 ${c}%,${b}% 50%,0 ${a}%)`; };
+  // Un X dans un carré de -1 à 1 : a = largeur de la fente, 1 = tout le carré.
+  const xShape = (a) => [[-1, -1], [a - 1, -1], [0, -a], [1 - a, -1], [1, -1], [1, a - 1], [a, 0], [1, 1 - a], [1, 1], [1 - a, 1], [0, a], [a - 1, 1], [-1, 1], [-1, 1 - a], [-a, 0], [-1, a - 1]];
+  let slit = null;
   const vid = $('demoVideo'); let filmP = 0, filmPre = 0;
   if ($('film')) {
     const T = $('filmT'), W1 = T.firstElementChild, W2 = T.lastElementChild, box = $('screen'), rims = $$('.rim', box), G = gem(); let was = -1, playing = false;
     scene($('film'), (p, pre) => {
       filmP = p; filmPre = pre; if (rm) return; if (pre > 0 && vid.preload !== 'auto') vid.preload = 'auto';
-      const k = inn(seg(p, .1, .32)), e = out(seg(pre, .3, 1)), dx = small ? 30 : 58; put(W1, `translate3d(${(-(1 - e) * 26 - k * dx).toFixed(2)}vw,0,0)`); put(W2, `translate3d(${((1 - e) * 26 + k * dx).toFixed(2)}vw,0,0)`); fade(T, seg(pre, .3, .75) * (1 - seg(p, .2, .31)));
-      const t = p < .2 ? 0 : .3 + 1.8 * out(seg(p, .2, .32)) + 47.9 * io(seg(p, .3, .64)), z = io(seg(p, .2, .64)); if (t !== was) { was = t; vid.style.clipPath = t >= 50 ? 'none' : xClip(t); for (const r of rims) r.style.clipPath = xClip(Math.min(50, t + .8)); }
-      put(box, `perspective(1600px) rotateX(${((1 - z) * 26).toFixed(2)}deg) rotateZ(${((1 - z) * -7).toFixed(2)}deg) scale(${(.6 + .4 * z).toFixed(4)})`); fade(box, seg(p, .2, .235)); fade($('filmSub'), seg(p, .64, .72));
+      const k = inn(seg(p, .1, .32)), e = out(seg(pre, .3, 1)), dx = small ? 30 : 58; put(W1, `translate3d(${(-(1 - e) * 26 - k * dx).toFixed(2)}vw,0,0)`); put(W2, `translate3d(${((1 - e) * 26 + k * dx).toFixed(2)}vw,0,0)`); fade(T, seg(pre, .3, .75) * (1 - seg(p, .1, .19)));
+      fade(box, seg(p, .2, .212)); fade(rims[0], seg(p, .6, .7)); fade($('filmSub'), seg(p, .64, .72));
       const on = p > .3 && p < 1; if (on !== playing) { playing = on; if (on) { vid.play().catch(() => { vid.controls = true; }); } else vid.pause(); }
     }, { mood: [-.55, 1.2] });
-    poses.push([$('film'), .9, (now) => { const [x, y, w] = slot('s-f'), k = io(seg(filmP, .08, .27)); return [Object.assign(G, { x: lerp(x, vw / 2, k), y: lerp(y, slot('screen')[1], k), w: lerp(w, Math.min(vh * .95, vw * 1.1), k), f: seg(filmPre, .3, .8) * (1 - seg(filmP, .22, .3)), g: 1 + k * 2, ry: (1 - k) * (Math.sin(now / 1500) * .5 + hero.rx * .4 + (1 - out(seg(filmPre, .3, 1))) * 1.3), rx: (1 - k) * Math.cos(now / 1900) * .2 + k * -.45, rz: k * .12 })]; }]);
+    const size = () => { const [x, y, w] = slot('screen'); return [x, y, w, w / 1.6]; };
+    poses.push([$('film'), .9, (now) => { const [x, y, w] = slot('s-f'), [bx, by, bw, bh] = size(), k = io(seg(filmP, .05, .21)), u = io(seg(filmP, .24, .46)); return [Object.assign(G, { x: lerp(x, bx, k), y: lerp(y, by, k), w: lerp(w, Math.min(bh * .91, bw), k), f: seg(filmPre, .3, .8) * (1 - seg(filmP, .37, .46)), g: 1 + k * 2, ry: (1 - k) * (Math.sin(now / 1500) * .5 + hero.rx * .4 + (1 - out(seg(filmPre, .3, 1))) * 1.3), rx: (1 - k) * Math.cos(now / 1900) * .2 + k * -.45 * (1 - u), rz: k * .12 * (1 - u) })]; }]);
+    // La fente suit le X affiché, image par image : mêmes traits, même centre, même perspective. Puis elle rejoint les coins de la vidéo.
+    slit = () => {
+      if (rm) return; const p = filmP, key = p <= .19 ? 0 : p >= .66 ? 1 : p; if (key === was && key !== p) return; was = key; if (!key) return;
+      if (key === 1) { vid.style.clipPath = rims[1].style.clipPath = 'none'; put(vid, ''); return; }
+      const v = ST && ST.ok && held.get(G), [bx, by, bw, bh] = size(), a = .0177 + .05 * out(seg(p, .2, .28)) + .9323 * io(seg(p, .25, .64)), z = v ? io(seg(p, .39, .64)) : 1, zoom = 1.12 - .12 * io(seg(p, .22, .64));
+      const at = (d, grow) => xShape(Math.min(1, a + d)).map(([x, y]) => { const m = v ? ST.project(v, x * grow, -y * grow, .256) : [bx, by]; return [lerp(m[0], bx + x * grow * bw / 2, z) - bx, lerp(m[1], by + y * grow * bh / 2, z) - by]; });
+      const css = (l, s, pad) => `polygon(${l.map(([x, y]) => `${(x / s + bw / 2 + pad).toFixed(1)}px ${(y / s + bh / 2 + pad).toFixed(1)}px`).join(',')})`;
+      put(vid, `scale(${zoom.toFixed(4)})`); vid.style.clipPath = css(at(0, 1), zoom, 0); const r = 2.6 / (bh / 2); rims[1].style.clipPath = css(at(r, 1 + r), 1, 3);
+    };
   }
 
   /* ---------- 4. Ce qu'elle crée ---------- */
@@ -290,6 +301,7 @@
       const calm = Math.abs(d) < .4 && now - t0 > 3200 && !ST.gems.length; if (!calm || (idle ^= 1)) ST.draw(now, calm ? 0 : dt);
       raf = requestAnimationFrame(tick);
     } else if (Math.abs(scrollY - sy) > .3) raf = requestAnimationFrame(tick);
+    if (slit) slit();
   };
   const kick = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { measure(); kick(); }, { passive: true });

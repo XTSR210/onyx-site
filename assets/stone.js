@@ -89,7 +89,7 @@ void main(){
   half([0, 0], [0, 26.4], [73.6, 100], [100, 100], 0, [-r2, -r2]); half([0, 0], [26.4, 0], [100, 73.6], [100, 100], 1, [r2, r2]);
   half([0, 100], [26.4, 100], [100, 26.4], [100, 0], 0, [r2, -r2]); half([0, 100], [0, 73.6], [73.6, 0], [100, 0], 1, [-r2, r2]);
   for (const [a, b, nx, ny] of [[[-1, 1], [1, -1], r2, r2], [[-1, -1], [1, 1], r2, -r2]]) for (const s of [1, -1]) {
-    const w = .0125, z0 = s * (E + Z - .012), z1 = s * (E + Z + .016), p = (e, k, z) => [e[0] + nx * w * k, e[1] + ny * w * k, z];
+    const w = .0125, z0 = s * (E + Z - .012), z1 = s * (E + Z + .016), cut = s < 0 ? .93 : 1, p = (e, k, z) => [e[0] * cut + nx * w * k, e[1] * cut + ny * w * k, z];
     const c = [0, 0, (z0 + z1) / 2];
     quad(D, [p(a, -1, z1), p(a, 1, z1), p(b, 1, z1), p(b, -1, z1)], [0, 0, 1, 1], 3, [0, 0], c);
     for (const k of [-1, 1]) quad(D, [p(a, k, z0), p(a, k, z1), p(b, k, z1), p(b, k, z0)], [0, 0, 1, 1], 3, [0, 0], c);
@@ -114,6 +114,11 @@ void main(){
     ok: true, gems: [], a: [.545, .361, .965], b: [.855, .408, .945], light: [0, .1], y: 0, dim: 1, g: 0, z: 1, v: 0, rip: [0, 0, -1e6],
     /** Une onde de lumière part de ce point de l'écran. */
     ripple(x, y) { this.rip = [(x - W / 2) / H, (H / 2 - y) / H, performance.now()]; },
+    /** Où tombe à l'écran un point du X : les mêmes calculs que la carte graphique. */
+    project(g, px, py, pz) {
+      const unit = H / (2 * DIST * tan), wx = (g.x - W / 2) / unit, wy = (H / 2 - g.y) / unit, k = g.w / (2 * unit), o = rot((g.rx || 0) + Math.atan2(wy, DIST), (g.ry || 0) - Math.atan2(wx, DIST), g.rz || 0);
+      const e = unit * DIST / (DIST - (o[2] * px + o[5] * py + o[8] * pz) * k); return [W / 2 + ((o[0] * px + o[3] * py + o[6] * pz) * k + wx) * e, H / 2 - ((o[1] * px + o[4] * py + o[7] * pz) * k + wy) * e];
+    },
     /** Une image. now en ms ; dt sert à baisser la finesse si l'ordinateur ne suit pas. */
     draw(now, dt) {
       const t = now / 1000;
