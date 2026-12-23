@@ -180,7 +180,7 @@
   const loadApps = () => { if (loadApps.done) return; loadApps.done = 1; const s = document.createElement('script'); s.src = 'assets/apps.js?v=3'; s.onload = buildWall; document.head.appendChild(s); };
   // Un logo trop sombre pour la pierre passe en clair.
   const tone = (h) => { if (!h) return 'eeeaf7'; const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return .3 * r + .59 * g + .11 * b < .27 ? 'eeeaf7' : h; };
-  const icon = (a) => a[4] ? `<img src="${a[4]}" alt="" width="28" height="28" loading="lazy">` : `<svg viewBox="0 0 24 24"><path d="${a[3]}"/></svg>`;
+  const icon = (a) => a[4] ? `<img src="${a[4]}" alt="" width="28" height="28" decoding="async">` : `<svg viewBox="0 0 24 24"><path d="${a[3]}"/></svg>`;
   const buildWall = () => {
     const A = window.ONYX_APPS || [], list = small ? A.filter((_, i) => i % 2 === 0) : A; 
     const order = list.map((a, i) => [((i * 53) % list.length), a]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
