@@ -20,9 +20,9 @@
 <link rel="preconnect" href="https://api.github.com" crossorigin>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX Ember","alternateName":"ONYX","description":"Claude, ChatGPT et une IA locale dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","url":"https://onyx.ecomsia.fr/","downloadUrl":"https://github.com/XTSR210/ONYX_EMBER/releases/latest","image":"https://onyx.ecomsia.fr/assets/og.png","publisher":{"@type":"Organization","name":"XTSR"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX BUSINESS","description":"Le pack entreprise d’ONYX : ONYX Team pour les employés, ONYX Core pour le serveur, ONYX Pilot pour le responsable, ONYX HQ pour le suivi.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","url":"https://onyx.ecomsia.fr/#business","publisher":{"@type":"Organization","name":"XTSR"}}]</script>
 <script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion: reduce)').matches?' rm':'');</script>
-<link rel="stylesheet" href="assets/site.css?v=4">
+<link rel="stylesheet" href="assets/site.css?v=5">
 <script src="assets/stone.js?v=4" defer></script>
-<script src="assets/site.js?v=4" defer></script>
+<script src="assets/site.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -88,32 +88,7 @@
       <div class="cap"><h2>C’est prêt.</h2><p>Sur ordinateur et sur téléphone. Un bouton remet tout comme avant si ça ne te plaît pas.</p></div>
     </div>
     <div class="stage" id="stage" aria-hidden="true">
-      <div class="app" id="app">
-        <div class="app-bar"><i></i><i></i><i></i><span class="modes"><b>Agent</b><em>Analyse</em><em>Plan</em><em>Discussion</em></span><span class="tok"><i></i><b id="tok">0</b> tok/s</span></div>
-        <div class="app-body">
-          <div class="side"><div class="side-b"><svg class="ico"><use href="#x"/></svg><b>ONYX Ember</b></div><span class="new">Nouvelle discussion</span><span class="on">Site du salon</span><span>Lettre en PDF</span><span>Tableau des ventes</span><span>Petit programme</span></div>
-          <div class="chat"><div class="flow" id="flow">
-            <p class="me" id="me"></p>
-            <div class="think" id="think"><b><span>Réfléchit</span><span>A réfléchi</span></b><p id="thinkT"></p></div>
-            <div class="row" id="rowH"><i></i><span>Écrit <b>index.html</b></span><em id="nH">0 ligne</em></div>
-            <pre class="code" id="codeH"></pre>
-            <div class="row" id="rowC"><i></i><span>Écrit <b>style.css</b></span><em id="nC">0 ligne</em></div>
-            <pre class="code" id="codeC"></pre>
-            <div class="row" id="rowT"><i></i><span>Essaie comme un visiteur</span><em>ordinateur et téléphone</em></div>
-            <ul class="checks" id="checks"><li>Bouton « Prendre rendez-vous » : fonctionne</li><li>Formulaire : la demande est confirmée</li><li>Téléphone : titre trop grand, corrigé</li></ul>
-            <p class="ai-say" id="say"></p>
-          </div></div>
-          <div class="prev"><div class="prev-bar"><b>Aperçu</b><span>site-atelier-nour / index.html</span></div>
-            <div class="pv" id="pv"><div class="pv-in" id="pvIn">
-              <div class="p-head" data-l="7"><strong>Atelier Nour</strong><span><a>Prestations</a><a>Équipe</a><a>Rendez-vous</a></span></div>
-              <div class="p-hero" data-l="11"><div><h3>Des cheveux qui te ressemblent.</h3><p data-l="13">Salon de coiffure à Nantes, du mardi au samedi.</p><a class="p-btn" id="pBtn" data-l="14">Prendre rendez-vous</a></div>
-                <svg class="p-art" viewBox="0 0 260 300" fill="none" stroke-linecap="round"><g stroke="#0f3d36" stroke-width="7"><path d="M40 290C30 190 70 60 190 24"/><path d="M62 294C54 200 92 84 206 46"/><path d="M84 296C80 214 114 108 220 70"/></g><g stroke="#ff7f5c" stroke-width="7"><path d="M106 298C106 226 136 132 232 96"/><path d="M128 299C130 240 158 158 242 124"/></g><g stroke="#8fc3b4" stroke-width="7"><path d="M150 300C154 252 180 184 250 154"/><path d="M172 300C178 264 202 212 254 186"/></g></svg></div>
-              <div class="p-list"><div data-l="18"><b>Coupe</b> <span>45 €</span></div><div data-l="19"><b>Couleur</b> <span>85 €</span></div><div data-l="20"><b>Soin</b> <span>35 €</span></div></div>
-              <div class="p-form" id="pForm" data-l="22"><h4>Ton rendez-vous</h4><div class="p-in" data-l="23"><small>Ton prénom</small><b id="pName"></b></div><div class="p-in" data-l="24"><small>Jour souhaité</small><b id="pDay"></b></div><a class="p-btn" id="pSend" data-l="25">Envoyer la demande</a><p class="p-ok" id="pOk">Demande envoyée. À très vite, Camille.</p></div>
-            </div><svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11.5-6.6.9L9 21z" fill="#0c0812" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
-          </div>
-        </div>
-      </div>
+      <iframe class="app" id="app" src="assets/app/index.html?v=5" title="ONYX Ember" tabindex="-1" loading="lazy" scrolling="no"></iframe>
       <div class="phone" id="phone"><div class="ph-in" id="phIn"></div></div>
     </div>
   </div>

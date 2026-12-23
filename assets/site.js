@@ -47,97 +47,74 @@
   };
 
   /* ---------- 2. L'IA écrit ---------- */
-  const HTML = `<!doctype html>
-<html lang="fr">
-<head>
-  <title>Atelier Nour, coiffure à Nantes</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header>Atelier Nour
-    <nav>Prestations, Équipe, Rendez-vous</nav>
-  </header>
-  <section class="accueil">
-    <h1>Des cheveux qui te ressemblent.</h1>
-    <img src="meches.svg" alt="Mèches">
-    <p>Salon de coiffure à Nantes…</p>
-    <a class="bouton" href="#rdv">Prendre rendez-vous</a>
-  </section>
-  <section class="prestations">
-    <article>Coupe <b>45 €</b></article>
-    <article>Couleur <b>85 €</b></article>
-    <article>Soin <b>35 €</b></article>
-  </section>
-  <form id="rdv"><h2>Ton rendez-vous</h2>
-    <input name="prenom" required>
-    <input name="jour" type="date">
-    <button class="bouton">Envoyer</button>
-  </form>
-  <script src="rdv.js"></script>
-</body>
-</html>`;
-  const CSS = `:root { --vert: #0f3d36; --corail: #ff7f5c; }
-body { font-family: Avenir, sans-serif; }
-body { background: #dfeae5; color: #0f3d36; }
-header { display: flex; padding: 18px 26px; }
-.accueil { display: grid; min-height: 280px; }
-h1 { font-size: 44px; line-height: 1; }
-.bouton { background: #ff7f5c; border-radius: 99px; }
-.prestations { display: grid; gap: 12px; }
-article { background: #ffffff; padding: 18px; }
-form { background: #0f3d36; color: #ffffff; }
-@media (max-width: 600px) {
-  h1 { font-size: 30px; }
-}`;
-  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-  const hlH = (l) => esc(l).replace(/"([^"]*)"/g, '<i class=s>"$1"</i>').replace(/(&lt;\/?!?)([a-z0-9]+)/g, '$1<i class=t>$2</i>');
-  const hlC = (l) => esc(l).replace(/^(\s*)([^{}]+)\{/, '$1<i class=t>$2</i>{').replace(/([a-z-]+):(?= )/g, '<i class=a>$1</i>:').replace(/#[0-9a-f]{6}/g, '<i class=h style=--h:$&>$&</i>');
-  const coder = (pre, src, hl) => {
-    const L = src.split('\n'), total = src.length; pre.innerHTML = '<div>' + L.map((l) => `<span>${hl(l) || ' '}</span>`).join('') + '</div>';
-    const box = pre.firstChild, S = [...box.children]; let at = -2, cut = -1, ch = 250; const read = () => { ch = parseFloat(getComputedStyle(pre).getPropertyValue('--ch')) || 250; at = -2; }; read(); addEventListener('resize', read, { passive: true });
+  // La fenêtre est la vraie interface d'ONYX (assets/app) : le défilement la fait vivre, sans rien redessiner.
+  const typer = (el, txt, k0 = 'textContent') => { let n = -1; return (k) => { const m = Math.round(k * txt.length); if (m !== n) { n = m; el[k0] = txt.slice(0, m); } }; };
+  const coder = (pre) => {
+    const L = [...pre.children], len = L.map((s) => s.textContent.length + 1), total = len.reduce((a, b) => a + b, 0); let at = -2, cut = -1;
     return (k) => {
-      let c = k * total, i = 0; while (i < L.length && c >= L[i].length + 1) { c -= L[i].length + 1; i++; }
-      if (i !== at) { S.forEach((s, n) => { s.className = n < i ? 'on' : n === i && k > 0 ? 'on now' : ''; s.style.clipPath = ''; }); at = i; const h = S[0].offsetHeight || 18, v = Math.max(0, (Math.min(i, L.length - 1) + 1) * h - ch + 24); box.style.transform = `translate3d(0,${-v}px,0)`; }
-      const w = i < L.length ? Math.round(c / Math.max(1, L[i].length) * 100) : 100; if (w !== cut && S[i]) { S[i].style.clipPath = `inset(-2px ${100 - w}% -2px 0)`; cut = w; }
-      return i;
+      let c = k * total, i = 0; while (i < L.length && c >= len[i]) { c -= len[i]; i++; }
+      if (i !== at) { L.forEach((s, n) => { s.classList.toggle('no', n > i || (n === i && k <= 0)); s.style.clipPath = ''; }); at = i; cut = -1; pre.scrollTop = pre.scrollHeight; }
+      const w = i < L.length ? Math.round(c / len[i] * 100) : 100; if (w !== cut && L[i]) { L[i].style.clipPath = `inset(0 ${100 - w}% 0 0)`; cut = w; }
+      return Math.min(i + 1, L.length);
     };
   };
-  const typer = (el, txt) => { let n = -1; return (k) => { const m = Math.round(k * txt.length); if (m !== n) { n = m; el.textContent = txt.slice(0, m); cls(el, 'typing', k > 0 && k < 1); } }; };
-  const live = $('direct');
-  if (live) {
-    const app = $('app'), pv = $('pv'), pvIn = $('pvIn'), flow = $('flow'), caps = $$('.cap', live), phone = $('phone'), cur = $('cursor');
-    const me = typer($('me'), 'Crée un site pour Atelier Nour, un salon de coiffure à Nantes : les prix et la prise de rendez-vous.');
-    const th = typer($('thinkT'), 'Un salon de quartier, chaleureux. Il faut les prix visibles tout de suite et un rendez-vous en deux champs. J’écris la page, puis le style, et j’essaie le formulaire.');
-    const say = typer($('say'), 'Ton site est prêt. J’ai envoyé une demande de rendez-vous sur ordinateur et sur téléphone : elle est bien confirmée. Les prix sont des exemples, donne-moi les tiens.');
-    const h = coder($('codeH'), HTML, hlH), cs = coder($('codeC'), CSS, hlC), nm = typer($('pName'), 'Camille'), dy = typer($('pDay'), 'Jeudi, 14 h');
-    const byLine = $$('[data-l]', pv).map((e) => [Number(e.dataset.l), e]);
-    const phIn = $('phIn'); phIn.innerHTML = ''; phIn.className = 'ph-in s1 s2 s3 s4 s5 s6 s7 s8 s9'; const clone = pvIn.cloneNode(true); clone.removeAttribute('id'); $$('[id]', clone).forEach((e) => { if (e.id === 'pName') e.textContent = 'Camille'; if (e.id === 'pDay') e.textContent = 'Jeudi, 14 h'; if (e.id === 'pOk') e.classList.add('on'); e.removeAttribute('id'); }); phIn.appendChild(clone); $$('[data-l]', clone).forEach((e) => e.classList.add('on'));
-    const T = { ask: [.05, .13], think: [.15, .25], html: [.27, .49], css: [.51, .68], test: [.70, .87], done: [.89, .97] }, marks = [0, .14, .26, .50, .69, .88, 1.01];
-    let flowH = -1, fit = 1, capAt = -1;
-    const size = () => { const st = $('stage'); fit = small ? 1 : Math.min(1.12, (st.clientWidth - 48) / 1180, (st.clientHeight - 24) / 660); st.style.setProperty('--k', fit.toFixed(4)); };
+  const live = $('direct'), frame = $('app');
+  if (live && frame) {
+    const caps = $$('.cap', live), phone = $('phone'), stage = $('stage');
+    const T = { ask: [.05, .125], sent: .14, think: [.155, .25], html: [.27, .49], css: [.51, .68], test: [.70, .87], done: [.885, .955] }, marks = [0, .145, .26, .50, .69, .88, 1.01];
+    let fit = 1, capAt = -1, W = null, last = null;
+    const size = () => { fit = small ? 1 : Math.min(1.08, (stage.clientWidth - 48) / 1360, (stage.clientHeight - 24) / 760); stage.style.setProperty('--k', fit.toFixed(4)); };
     addEventListener('resize', size, { passive: true }); size(); setTimeout(size, 400);
-    const spot = (el) => { const a = el.getBoundingClientRect(), b = pv.getBoundingClientRect(), z = b.width / pv.offsetWidth || 1; return [(a.left - b.left + a.width * .55) / z, (a.top - b.top + a.height * .6) / z]; };
+    const set = (el, k, v) => { if (el[k] !== v) el[k] = v; };
+    const boot = () => {
+      const d = frame.contentDocument; if (W || !d || !d.getElementById('pvIn')) return;
+      const g = (id) => d.getElementById(id), one = (s) => d.querySelector(s), pv = g('pv'), pvIn = g('pvIn'), cur = g('cursor');
+      const phIn = $('phIn'); phIn.innerHTML = ''; phIn.className = 'ph-in s1 s2 s3 s4 s5 s6 s7 s8 s9'; const clone = document.importNode(pvIn, true); clone.removeAttribute('id'); $$('[id]', clone).forEach((e) => { if (e.id === 'pName') e.textContent = 'Camille'; if (e.id === 'pDay') e.textContent = 'Jeudi, 14 h'; if (e.id === 'pOk') e.classList.add('on'); e.removeAttribute('id'); }); phIn.appendChild(clone); $$('[data-l]', clone).forEach((e) => e.classList.add('on'));
+      if (document.documentElement.classList.contains('rm')) { $$('[data-l]', pv).forEach((e) => e.classList.add('on')); g('thinkT').textContent = 'Un salon de quartier, chaleureux. Il faut les prix visibles tout de suite et un rendez-vous en deux champs.'; return; }
+      const byLine = $$('[data-l]', pv).map((e) => [Number(e.dataset.l), e]), hide = (el, v) => cls(el, 'hide', v);
+      const input = g('chatInput'), list = g('messageList'), main = one('.chat-main'), think = g('think'), run = g('run'), box = g('live'), use = one('.assistant-usage'), ml = g('modelLoadBtn'), mlT = ml.querySelector('.ml-txt'), ring = g('ctxRing'), state = g('taskProgressLabel');
+      const ask = typer(input, 'Crée le site d’Atelier Nour, un salon de coiffure à Nantes, avec un formulaire de rendez-vous.', 'value');
+      const th = typer(g('thinkT'), 'Un salon de quartier, chaleureux. Il faut les prix visibles tout de suite et un rendez-vous en deux champs. J’écris la page, puis le style, et j’essaie le formulaire comme un visiteur.');
+      const say = typer(g('say'), 'Ton site est prêt. J’ai envoyé une demande de rendez-vous sur ordinateur et sur téléphone : elle est bien confirmée. Les prix sont des exemples, donne-moi les tiens.');
+      const h = coder(g('codeH')), c = coder(g('codeC')), nm = typer(g('pName'), 'Camille'), dy = typer(g('pDay'), 'Jeudi, 14 h');
+      const spot = (el) => { const a = el.getBoundingClientRect(), b = pv.getBoundingClientRect(); return [a.left - b.left + a.width * .55, a.top - b.top + a.height * .6]; };
+      let listH = -1;
+      W = (p) => {
+        const home = p < T.sent, work = !home && p < T.done[1], hk = seg(p, ...T.html), ck = seg(p, ...T.css), q = seg(p, ...T.test), tk = seg(p, ...T.think);
+        // Accueil, saisie, envoi
+        cls(main, 'is-empty', home); hide(g('chatEmpty'), !home); hide(list, home);
+        ask(home ? seg(p, ...T.ask) : 0); set(input, 'placeholder', home ? 'Écris ton message : nemotron-3.5-bolt:e4b se chargera à l’envoi' : work ? 'Écris-lui sans l’arrêter : elle lira ton message après son action en cours' : 'nemotron-3.5-bolt:e4b est chargé · écris ton message…');
+        cls(g('sendChatBtn'), 'hidden', work); cls(g('cancelChatBtn'), 'hidden', !work); if (ml.dataset.state !== (home ? 'off' : 'on')) { ml.dataset.state = home ? 'off' : 'on'; mlT.textContent = home ? 'Charger le modèle' : 'Décharger le modèle'; }
+        ring.style.setProperty('--ctx', (home ? 0 : 6 + 34 * seg(p, T.sent, 1)).toFixed(0)); set(state, 'textContent', home ? 'Prêt' : p < T.html[0] ? 'Réfléchit' : p < T.css[0] ? 'Écrit index.html' : p < T.test[0] ? 'Écrit style.css' : p < T.done[0] ? 'Essaie la page' : 'Terminé');
+        // Réflexion
+        hide(think, p < T.think[0]); th(tk); const open = p < T.html[0] - .004; if (think.open !== open) think.open = open; cls(think, 'live', open);
+        set(g('thinkL'), 'textContent', open ? `Réflexion en cours · ${1 + Math.round(tk * 8)} s · ≈ ${Math.round(4 + tk * 56)} tokens` : 'A réfléchi 9 s · ≈ 60 tokens');
+        // Action en cours, puis fichier écrit ligne par ligne
+        hide(run, home || p >= T.done[0]); const act = p < T.html[0] ? ['Réflexion…', T.think] : p < T.css[0] ? ['Création index.html', T.html] : p < T.test[0] ? ['Création style.css', T.css] : ['Essai de index.html (ordinateur et téléphone)', T.test];
+        set(g('runT'), 'textContent', act[0]); set(g('runS'), 'textContent', `${1 + Math.round(seg(p, ...act[1]) * 14)}s`);
+        const inH = p < T.css[0], nl = h(hk), nc = c(ck); hide(box, p < T.html[0] || p >= T.test[0]); hide(g('codeH'), !inH); hide(g('codeC'), inH);
+        set(g('liveT'), 'textContent', inH ? `Écrit index.html (${nl} lignes)` : `Écrit style.css (${nc} lignes)`); set(g('liveS'), 'textContent', `${1 + Math.round((inH ? hk : ck) * 14)} s`);
+        // Aperçu : il s'ouvre dès les premières lignes ; sur téléphone il prend toute la fenêtre quand il y a de quoi voir
+        cls(d.body, 'show-preview', small ? (hk > .55 && hk < 1) || (ck > .3 && p < T.done[0]) : hk > .03);
+        cls(pv, 'raw', hk > 0); for (const [l, el] of byLine) cls(el, 'on', hk >= 1 || (hk > 0 && nl > l)); for (let i = 1; i <= 9; i++) cls(pv, 's' + i, ck >= 1 || (ck > 0 && nc > i + 1));
+        const busy = (hk > 0 && hk < 1) || (ck > 0 && ck < 1) || (tk > 0 && tk < 1), sp = `${busy ? 50 + Math.round(9 * Math.abs(Math.sin(p * 90))) : 0} tok/s`; for (const id of ['tok', 'tokM']) { set(g(id), 'textContent', busy ? sp : '0,0 tok/s'); cls(g(id), 'idle', !busy); }
+        // Essai : le curseur va au bouton, descend au formulaire, écrit, envoie.
+        const max = Math.max(0, pvIn.offsetHeight - pv.clientHeight);
+        const yy = hk < 1 ? max * .55 * seg(hk, .6, 1) : ck < 1 ? max * .55 * (1 - seg(ck, 0, .3)) + max * io(seg(ck, .62, .95)) : q < .25 ? max * (1 - io(seg(q, 0, .1))) : max * io(seg(q, .3, .42));
+        put(pvIn, `translate3d(0,${(-yy).toFixed(1)}px,0)`); nm(seg(q, .5, .62)); dy(seg(q, .64, .72)); cls(g('pOk'), 'on', q > .82); cls(g('pBtn'), 'hit', q > .2 && q < .27); cls(g('pSend'), 'hit', q > .78 && q < .83);
+        if (q > 0 && p < .9) { const A = spot(g('pBtn')), B = spot(g('pName').parentNode), D = spot(g('pSend')), start = [pv.clientWidth * .92, pv.clientHeight * .95]; let a = start, b = A, k = io(seg(q, .1, .2)); if (q > .42) { a = A; b = B; k = io(seg(q, .42, .5)); } if (q > .7) { a = B; b = D; k = io(seg(q, .72, .78)); } if (q > .2 && q <= .42) a = b = [A[0], Math.max(40, A[1])]; put(cur, `translate3d(${lerp(a[0], b[0], k).toFixed(1)}px,${lerp(a[1], b[1], k).toFixed(1)}px,0)`); fade(cur, seg(q, .04, .1) * (1 - seg(p, .87, .885))); } else fade(cur, 0);
+        // Résultat
+        hide(g('acts'), p < T.done[0]); hide(g('say'), p < T.done[0]); say(seg(p, ...T.done)); hide(g('card'), p < T.done[1]); hide(use, p < T.done[1]);
+        const nh = home ? 0 : list.scrollHeight; if (nh !== listH) { listH = nh; list.scrollTop = nh; }
+      };
+      if (last !== null) W(last);
+    };
+    frame.addEventListener('load', boot); boot();
     scene(live, (p, pre) => {
-      const e = out(seg(pre, .3, 1)); put(app, small ? '' : `translate(-50%,-50%) perspective(1600px) rotateX(${((1 - e) * 34).toFixed(2)}deg) scale(${((.74 + .26 * e) * fit).toFixed(4)})`); fade(app, seg(pre, .3, .62));
+      const e = out(seg(pre, .3, 1)); put(frame, small ? '' : `translate(-50%,-50%) perspective(1600px) rotateX(${((1 - e) * 34).toFixed(2)}deg) scale(${((.74 + .26 * e) * fit).toFixed(4)})`); fade(frame, seg(pre, .3, .62));
       let ci = 0; while (ci < caps.length - 1 && p >= marks[ci + 1]) ci++; if (ci !== capAt) { caps.forEach((c, i) => { c.classList.toggle('on', i === ci); c.classList.toggle('past', i < ci); }); capAt = ci; }
-      me(seg(p, ...T.ask)); cls($('me'), 'on', p > T.ask[0]);
-      th(seg(p, ...T.think)); cls($('think'), 'on', p > T.think[0] - .005); cls($('think'), 'end', p > T.think[1]);
-      const hk = seg(p, ...T.html), ck = seg(p, ...T.css), hl = h(hk), cl = cs(ck), H = HTML.split('\n').length, C = CSS.split('\n').length;
-      cls(pv, 'raw', hk > 0); cls($('rowH'), 'on', p > T.html[0] - .008); cls($('codeH'), 'on', p > T.html[0] - .004 && p < T.css[0]); cls($('rowH'), 'ok', hk >= 1); $('nH').textContent = `${Math.min(hl + 1, H)} lignes`;
-      cls($('rowC'), 'on', p > T.css[0] - .008); cls($('codeC'), 'on', p > T.css[0] - .004 && p < T.test[0]); cls($('rowC'), 'ok', ck >= 1); $('nC').textContent = `${Math.min(cl + 1, C)} lignes`;
-      for (const [l, el] of byLine) cls(el, 'on', hk >= 1 || (hk > 0 && hl > l - 1));
-      for (let i = 1; i <= 9; i++) cls(pv, 's' + i, ck >= 1 || (ck > 0 && cl > i));
-      const busy = (hk > 0 && hk < 1) || (ck > 0 && ck < 1) || (seg(p, ...T.think) > 0 && seg(p, ...T.think) < 1); $('tok').textContent = busy ? 48 + Math.round(9 * Math.abs(Math.sin(p * 90))) : 0; cls(app, 'busy', busy);
-      // Essai : le curseur va au bouton, descend au formulaire, écrit, envoie.
-      const q = seg(p, ...T.test), max = Math.max(0, pvIn.offsetHeight - pv.clientHeight);
-      const yy = hk < 1 ? max * .55 * seg(hk, .6, 1) : ck < 1 ? max * .55 * (1 - seg(ck, 0, .3)) + max * io(seg(ck, .62, .95)) : max * (1 - io(seg(q, .0, .1))) * (q < .25 ? 1 : 0) + max * io(seg(q, .3, .42)) * (q >= .25 ? 1 : 0);
-      put(pvIn, `translate3d(0,${(-yy).toFixed(1)}px,0)`);
-      cls($('rowT'), 'on', p > T.test[0] - .006); cls($('rowT'), 'ok', q >= 1); $$('#checks li').forEach((l, i) => cls(l, 'on', q > [.26, .84, .98][i])); cls($('checks'), 'on', q > .2);
-      nm(seg(q, .5, .62)); dy(seg(q, .64, .72)); cls($('pOk'), 'on', q > .82); cls($('pBtn'), 'hit', q > .2 && q < .27); cls($('pSend'), 'hit', q > .78 && q < .83);
-      if (q > 0 && q < 1.01 && p < .93) { const A = spot($('pBtn')), B = spot($('pName').parentNode), D = spot($('pSend')), start = [pv.clientWidth * .92, pv.clientHeight * .95]; let a = start, b = A, k = io(seg(q, .1, .2)); if (q > .42) { a = A; b = B; k = io(seg(q, .42, .5)); } if (q > .7) { a = B; b = D; k = io(seg(q, .72, .78)); } if (q > .2 && q <= .42) { a = b = [A[0], Math.max(40, A[1])]; } put(cur, `translate3d(${lerp(a[0], b[0], k).toFixed(1)}px,${lerp(a[1], b[1], k).toFixed(1)}px,0)`); fade(cur, seg(q, .04, .1) * (1 - seg(p, .87, .885))); } else fade(cur, 0);
+      last = p; W?.(p);
       const f = out(seg(p, .865, .94)); fade(phone, seg(p, .865, .9)); put(phone, `translate3d(${((1 - f) * 220).toFixed(1)}px,${((1 - f) * 60).toFixed(1)}px,0) rotate(${((1 - f) * 14 + (small ? 0 : 3)).toFixed(2)}deg)`);
-      say(seg(p, ...T.done)); cls($('say'), 'on', p > T.done[0]);
-      const fh = Math.max(0, flow.offsetHeight - flow.parentNode.clientHeight + 26); if (fh !== flowH) { flowH = fh; flow.style.transform = `translate3d(0,${-fh}px,0)`; }
     });
   }
 
