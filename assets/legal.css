@@ -1,15 +1,17 @@
 /* ONYX : pages légales. La pierre et le X du site, au service de la lecture. */
-.lg main{position:relative}
-.lg-h{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;max-width:1320px;margin:0 auto;padding:calc(var(--nav) + 4vh) 32px 7vh}
+.lg main{position:relative;overflow-x:clip}
+/* Le titre prend sa place, le X prend ce qui reste à côté : ils ne peuvent pas se toucher, quelles que soient la police et la taille. */
+.lg-h{position:relative;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:center;max-width:1320px;margin:0 auto;padding:calc(var(--nav) + 4vh) 32px 7vh}
 .lg-h>*{position:relative}
-.lg-h>.slot{position:absolute;right:max(20px,3vw);top:calc(50% - 12vh);width:min(50vh,36vw);margin-top:calc(min(50vh,36vw)/-2)}
-.lg-h h1{margin:0;font-size:var(--fs);line-height:.92;letter-spacing:-.055em;font-weight:830}
+.lg-h>:not(.slot){grid-column:1}.lg-h>.lg-k{grid-column:1/-1}
+.lg-h>.slot{grid-area:1/2/3/3;place-self:center end;width:min(84%,46vh);width:min(84%,46svh);margin-right:3%}
+.lg-h h1{align-self:end;margin:0;font-size:var(--fs);line-height:.92;letter-spacing:-.055em;font-weight:830}
 .lg-h h1 span{display:block;overflow:hidden;padding:.06em .06em .17em 0;margin-bottom:-.13em}
 .lg-h h1 b{display:block;width:max-content;max-width:100%;font-weight:inherit;animation:lgUp 1.15s var(--ease) both}
 .lg-h h1 span+span b{animation-delay:.09s}
 @keyframes lgUp{from{transform:translateY(112%) rotate(5deg);transform-origin:0 100%}}
-.lg-d{margin:26px 0 0;color:var(--ash);font-size:18px}
-.lg-k{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin:min(9vh,84px) 0 0;padding:0}
+.lg-d{align-self:start;margin:26px 0 0;color:var(--ash);font-size:18px}
+.lg-k{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:34px;margin:min(9vh,84px) 0 0;padding:0}
 .lg-k li{position:relative;padding-top:20px}
 .lg-k li::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--grad);transform-origin:0 50%;animation:lgBar 1.1s var(--ease) both .5s}
 .lg-k li:nth-child(2)::before{animation-delay:.62s}.lg-k li:nth-child(3)::before{animation-delay:.74s}
@@ -52,11 +54,15 @@
 /* Le texte sort de l'ombre en montant */
 .dusk{position:fixed;inset:auto 0 0;height:24vh;z-index:5;pointer-events:none;background:linear-gradient(transparent,rgba(7,5,11,.94))}
 @media (max-width:900px){
-  .lg-h{padding-inline:20px}.lg-h>.slot{top:calc(var(--nav) + 11vh);right:7vw;width:48vw;margin-top:0}
-  .lg-h{justify-content:flex-end}.lg-k{grid-template-columns:1fr;gap:18px;margin-top:5vh}.lg-k li{padding-top:14px}
+  .lg-h{padding-inline:20px}
+  .lg-k{gap:18px;margin-top:5vh}.lg-k li{padding-top:14px}
   .lg-b{display:block;padding:9vh 20px 8vh}.lg-s{display:none}.lg-a::before{inset-inline:-20px;background:rgba(7,5,11,.8)}
   .lg-a dl div{grid-template-columns:1fr}.lg-a p,.lg-a li,.lg-a dd{font-size:17px}.law{padding:20px 18px 6px;border-radius:14px}
   .lg-n a{padding-inline:20px}
+}
+@media (max-width:900px) and (orientation:portrait){
+  .lg-h{grid-template-columns:minmax(0,1fr);align-content:end}
+  .lg-h>.slot{grid-area:auto;width:min(48vw,26vh);width:min(48vw,26svh);margin:0 5vw min(5vh,40px) 0}
 }
 :is(.rm,.no-js) .lg-h>.slot,:is(.rm,.no-js) .lg-s .slot{display:none}
 .rm .lg-n span,.no-js .lg-n span{transition:none}

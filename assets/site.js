@@ -39,14 +39,14 @@
   let heroP = 0, t0 = performance.now(), ready = 0;
   const ease5 = (k) => k * k * k * (k * (k * 6 - 15) + 10);
   scene($('top'), (p) => {
-    if (rm) return; heroP = p; cls($('hint'), 'gone', p > .01); const k = io(seg(p, .05, .75)), o = 1 - seg(p, .06, .34);
-    letters.forEach((l, i) => { if (!l || (l._o === undefined && p <= .002)) return; l.style.animation = 'none'; const f = inn(seg(p, .02 + i * .02, .5)); put(l, `translate3d(${([-.42, -.2, .02][i] * vw * f).toFixed(1)}px,${([.1, -.34, -.3][i] * vh * f).toFixed(1)}px,0) rotate(${([-16, -7, 12][i] * f).toFixed(1)}deg) scale(${(1 + 1.9 * f).toFixed(3)})`); fade(l, 1 - seg(p, .16, .4)); });
+    if (rm) return; heroP = p; cls($('hint'), 'gone', p > .01); const k = io(seg(p, .05, .75)), o = 1 - seg(p, .04, .2);
+    letters.forEach((l, i) => { if (!l || (l._o === undefined && p <= .002)) return; l.style.animation = 'none'; const f = inn(seg(p, .02 + i * .012, .32)); put(l, `translate3d(${([-.42, -.24, -.12][i] * vw * f).toFixed(1)}px,${([.1, -.34, -.3][i] * vh * f).toFixed(1)}px,0) rotate(${([-16, -7, 12][i] * f).toFixed(1)}deg) scale(${(1 + 1.9 * f).toFixed(3)})`); fade(l, 1 - seg(p, .07, .21)); });
     for (const e of $$('#heroIn > .h1, #heroIn > .lead, #heroIn > .ctas, #heroIn > .caption, #heroIn > .ember-label')) if (e._o !== undefined || p > .002) { e.style.animation = 'none'; fade(e, o); put(e, `translate3d(0,${(-40 * (1 - o)).toFixed(1)}px,0)`); }
     const orb = $('orbit'); if (orb && (orb._o !== undefined || p > .002)) { orb.style.animation = 'none'; fade(orb, 1 - seg(p, .25, .7)); put(orb, `scale(${(1 + k * 1.1).toFixed(3)})`); }
   });
   let rang = false;
   const poseHero = (now) => {
-    const r = lx.getBoundingClientRect(), t = ready < 0 ? (now - t0) / 1000 : 0, a = seg(t, .1, 1.7), z = inn(seg(heroP, .08, .95)), k = io(seg(heroP, .04, .7));
+    const r = lx.getBoundingClientRect(), t = ready < 0 ? (now - t0) / 1000 : 0, a = seg(t, .1, 1.7), z = inn(seg(heroP, .12, .95)), k = io(seg(heroP, .14, .7));
     X0.x = lerp(r.left + r.width / 2, vw / 2, k); X0.y = lerp(r.top + r.height / 2, vh / 2, k); X0.w = lerp(r.width, Math.max(vw, vh) * 3.4, z);
     X0.s = 1 - a; X0.rx = hero.ry * .32 * (1 - k); X0.ry = hero.rx * .5 * (1 - k); X0.rz = 0; if (!rang && a > .4) { rang = true; ST.ripple(X0.x, X0.y); }
     X0.g = 1 + 1.7 * (1 - ease5(seg(t, .9, 2.4))) + k * .9; X0.f = ease5(seg(t, .05, .3)) * (1 - seg(heroP, .74, .97)); X0.a = TINT.hq[0]; X0.b = TINT.hq[1];
@@ -267,10 +267,10 @@
     const G = gem(), L = [...$('endWord').children]; let P = 0, done = false;
     scene($('fin'), (p, pre) => {
       if (rm) return; P = c01(pre * .3 + p * .7);
-      L.slice(0, 3).forEach((l, i) => { const k = out(seg(P, .53 + i * .055, .82 + i * .03)), f = 1 - k; put(l, f ? `translate3d(${([-60, -14, 34][i] * f).toFixed(2)}vw,${([10, -70, 64][i] * f).toFixed(2)}vh,0) rotate(${([-50, 24, 40][i] * f).toFixed(1)}deg) scale(${(1 + 1.6 * f).toFixed(3)})` : ''); fade(l, seg(P, .53 + i * .055, .66 + i * .055)); });
-      const t = seg(P, .86, .95); fade($('endT'), t); put($('endT'), `translate3d(0,${((1 - out(t)) * 46).toFixed(1)}px,0)`); if (P > .74 !== done) { done = !done; if (done && ST) { const [x, y] = slot('s-end'); ST.ripple(x, y); } }
+      L.slice(0, 3).forEach((l, i) => { const k = out(seg(P, .6 + i * .05, .86 + i * .025)), f = 1 - k; put(l, f ? `translate3d(${([-60, -20, -12][i] * f).toFixed(2)}vw,${([10, -70, 64][i] * f).toFixed(2)}vh,0) rotate(${([-50, 24, 40][i] * f).toFixed(1)}deg) scale(${(1 + 1.6 * f).toFixed(3)})` : ''); fade(l, seg(P, .6 + i * .05, .72 + i * .05)); });
+      const t = seg(P, .86, .95); fade($('endT'), t); put($('endT'), `translate3d(0,${((1 - out(t)) * 46).toFixed(1)}px,0)`); if (P > .65 !== done) { done = !done; if (done && ST) { const [x, y] = slot('s-end'); ST.ripple(x, y); } }
     }, { mood: [0, 1] });
-    poses.push([$('fin'), .34, (now) => { const [x, y, w] = slot('s-end'), k = io(seg(P, .46, .74)), e = 1 - k; return [Object.assign(G, { x: lerp(vw / 2, x, k), y: lerp(vh / 2, y, k), w: lerp(Math.min(vh, vw) * .74, w, k), f: seg(P, .22, .26), s: 1 - seg(P, .22, .48), ry: hero.rx * .4, rx: hero.ry * .25, g: 1 + 1.5 * e + 1.8 * Math.max(0, 1 - Math.abs(P - .75) * 12) })]; }]);
+    poses.push([$('fin'), .34, (now) => { const [x, y, w] = slot('s-end'), k = io(seg(P, .43, .66)), e = 1 - k; return [Object.assign(G, { x: lerp(vw / 2, x, k), y: lerp(vh / 2, y, k), w: lerp(Math.min(vh, vw) * .74, w, k), f: seg(P, .22, .26), s: 1 - seg(P, .22, .46), ry: hero.rx * .4, rx: hero.ry * .25, g: 1 + 1.5 * e + 1.8 * Math.max(0, 1 - Math.abs(P - .67) * 12) })]; }]);
   }
 
   /* ---------- Moteur ---------- */
