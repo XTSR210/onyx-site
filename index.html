@@ -17,12 +17,12 @@
 <meta property="og:url" content="https://onyx.ecomsia.fr/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://onyx.ecomsia.fr/">
-<link rel="preconnect" href="https://api.github.com" crossorigin>
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX Ember","alternateName":"ONYX","description":"Claude, ChatGPT et une IA locale dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","url":"https://onyx.ecomsia.fr/","downloadUrl":"https://github.com/XTSR210/ONYX_EMBER/releases/latest","image":"https://onyx.ecomsia.fr/assets/og.png","publisher":{"@type":"Organization","name":"XTSR"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX BUSINESS","description":"Le pack entreprise d’ONYX : ONYX Team pour les employés, ONYX Core pour le serveur, ONYX Pilot pour le responsable, ONYX HQ pour le suivi.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","url":"https://onyx.ecomsia.fr/#business","publisher":{"@type":"Organization","name":"XTSR"}}]</script>
+<link rel="preconnect" href="https://onyx-api.ecomsia.fr" crossorigin>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX Ember","alternateName":"ONYX","description":"Claude, ChatGPT et une IA locale dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","url":"https://onyx.ecomsia.fr/","image":"https://onyx.ecomsia.fr/assets/og.png","publisher":{"@type":"Organization","name":"XTSR"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX BUSINESS","description":"Le pack entreprise d’ONYX : ONYX Team pour les employés, ONYX Core pour le serveur, ONYX Pilot pour le responsable, ONYX HQ pour le suivi.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","url":"https://onyx.ecomsia.fr/#business","publisher":{"@type":"Organization","name":"XTSR"}}]</script>
 <script>{const q=(s)=>matchMedia(s).matches;document.documentElement.className='js'+(q('(prefers-reduced-motion: reduce)')||q('(max-height:480px) and (orientation:landscape) and (pointer:coarse)')?' rm':'');}</script>
 <link rel="stylesheet" href="assets/site.css?v=7">
 <script src="assets/stone.js?v=9" defer></script>
-<script src="assets/site.js?v=11" defer></script>
+<script src="assets/site.js?v=12" defer></script>
 <script src="/assets/menu.js?v=1" defer></script>
 </head>
 <body>
@@ -269,13 +269,13 @@
     <article class="offer hq" data-gem="0"><div class="four" aria-hidden="true"><i class="slot" id="s-o0"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i></div><h3>ONYX Ember</h3><p class="for">Pour toi, sur ton Mac ou ton PC.</p>
       <ul><li>Claude, ChatGPT, IA par clé et IA locale</li><li>Documents, sites et programmes</li><li>La bibliothèque d’intégrations, et les tiennes</li><li>Les mises à jour automatiques</li></ul>
       <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20Ember">Demander le tarif</a>
-      <div class="dls"><p class="dl">Téléchargements sur GitHub : <a id="dlMac" href="https://github.com/XTSR210/ONYX_EMBER/releases/latest/download/ONYX-Studio-macOS-arm64.dmg">Mac</a>, <a id="dlWin" href="https://github.com/XTSR210/ONYX_EMBER/releases/latest/download/ONYX-Studio-Windows-x64.exe">Windows</a>, <a href="https://github.com/XTSR210/ONYX_EMBER/releases">toutes les versions</a></p><p class="dl" id="relCap"></p></div></article>
+      <div class="dls"><p class="dl">Tu reçois ensuite ton lien personnel, pour Mac et Windows. <a href="/aide/#installer">Comment l’installer</a></p><p class="dl" id="relCap"></p></div></article>
     <article class="offer pack" data-gem="1"><div class="four" aria-hidden="true"><i class="slot team" id="s-o1"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot core" id="s-o2"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot pilot" id="s-o3"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot hq" id="s-o4"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i></div><h3>ONYX BUSINESS</h3><p class="for">Pour votre équipe, sur votre serveur.</p>
       <ul><li>Team, Core et Pilot, avec notre suivi depuis HQ</li><li>L’installation et les réglages avec vous</li><li>Vos intégrations branchées sur mesure</li><li>La formation de l’équipe</li></ul>
       <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20BUSINESS%20pour%20mon%20entreprise">Demander un devis</a>
       <div class="dls"><p class="dl">Selon le nombre de postes et votre serveur.</p></div></article>
   </div>
-  <div class="news" id="news" hidden><h3>Nouveautés de la version <span id="newsVer"></span></h3><ul id="newsList"></ul><a href="https://github.com/XTSR210/ONYX_EMBER/releases/latest">Toutes les nouveautés sur GitHub</a></div>
+  <div class="news" id="news" hidden><h3>Nouveautés de la version <span id="newsVer"></span></h3><ul id="newsList"></ul><a href="/nouveautes/">Toutes les nouveautés</a></div>
 </section>
 
 <section class="sec faq" id="questions">
@@ -297,15 +297,6 @@
   </div>
 </section>
 </main>
-
-<dialog class="help" id="help" aria-labelledby="helpTitle">
-  <h3 id="helpTitle">Ton téléchargement a commencé</h3>
-  <p>Pour ouvrir ONYX Ember la première fois :</p>
-  <ol id="helpMac"><li><span>Ouvre le fichier <b>.dmg</b> et glisse <b>ONYX</b> dans le dossier <b>Applications</b>.</span></li><li><span>Ouvre ONYX. macOS affiche une alerte : clique sur <b>Terminé</b>.</span></li><li><span>Va dans <b>Réglages Système</b>, <b>Confidentialité et sécurité</b>, clique sur <b>Ouvrir quand même</b>, puis confirme.</span></li></ol>
-  <ol id="helpWin" hidden><li><span>Ouvre le fichier <b>.exe</b> téléchargé.</span></li><li><span>Si Windows affiche « Windows a protégé votre ordinateur », clique sur <b>Informations complémentaires</b>.</span></li><li><span>Clique sur <b>Exécuter quand même</b> : ONYX s’installe et s’ouvre.</span></li></ol>
-  <p class="help-alt">Le téléchargement ne démarre pas ? <a id="helpRetry" href="https://github.com/XTSR210/ONYX_EMBER/releases/latest">Relance-le</a>.</p>
-  <button class="btn btn-main" id="helpClose" type="button" autofocus>J’ai compris</button>
-</dialog>
 
 <footer class="foot">
   <div class="foot-b"><svg class="ico" aria-hidden="true"><use href="#x"/></svg><span>ONYX, par XTSR</span></div>

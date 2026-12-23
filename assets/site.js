@@ -367,23 +367,15 @@
   if (wall) { const near = new IntersectionObserver((l) => { if (l.some((e) => e.isIntersecting)) { loadApps(); near.disconnect(); } }, { rootMargin: '250% 0px' }); near.observe(wall.closest('section')); if ($('planA')) near.observe($('planA')); const calm = window.requestIdleCallback || ((f) => setTimeout(f, 400)); addEventListener('load', () => setTimeout(() => calm(loadApps), 4200)); }
   if (vid && rm) { vid.controls = true; vid.preload = 'metadata'; }
 
-  /* ---------- GitHub : version, tailles et nouveautés (les textes fixes restent si c'est indisponible) ---------- */
-  const isWin = /Windows/i.test(navigator.userAgent), file = (h) => decodeURIComponent(h.split('/').pop()), mo = (b) => Math.round(b / 1048576) + ' Mo';
-  const safe = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  /* ---------- Dernière version et nouveautés, lues sur le serveur d'ONYX (les textes fixes restent si c'est indisponible) ---------- */
+  const isWin = /Windows/i.test(navigator.userAgent), safe = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   (async () => {
-    let rel = null; try { rel = JSON.parse(sessionStorage.getItem('onyx-rel3') || 'null'); } catch {}
-    if (!rel) try { const r = await fetch('https://api.github.com/repos/XTSR210/ONYX_EMBER/releases/latest'); if (!r.ok) return; const x = await r.json(); rel = { v: String(x.tag_name || '').replace(/^v/, ''), d: x.published_at, body: x.body || '', size: Object.fromEntries((x.assets || []).map((a) => [a.name, a.size])) }; try { sessionStorage.setItem('onyx-rel3', JSON.stringify(rel)); } catch {} } catch { return; }
-    if (!rel.v) return; const a = rel.size[file($('dlMac').href)], b = rel.size[file($('dlWin').href)], day = new Date(rel.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-    $('relCap').textContent = `Version ${rel.v} du ${day}` + (a ? `, Mac ${mo(a)}` : '') + (b ? `, Windows ${mo(b)}` : ''); $('heroCap').textContent = `Pour Mac et Windows. Version ${rel.v}`;
+    let rel = null; try { rel = JSON.parse(sessionStorage.getItem('onyx-rel4') || 'null'); } catch {}
+    if (!rel) try { const r = await fetch('https://onyx-api.ecomsia.fr/maj/nouveautes.json'); if (!r.ok) return; const x = (await r.json())[0]; if (!x) return; rel = { v: String(x.version || ''), d: x.date, body: x.notes || '' }; try { sessionStorage.setItem('onyx-rel4', JSON.stringify(rel)); } catch {} } catch { return; }
+    if (!/^\d+\.\d+\.\d+$/.test(rel.v)) return; const day = new Date(rel.d);
+    $('relCap').textContent = `Version ${rel.v}` + (isNaN(day) ? '' : ` du ${day.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`); $('heroCap').textContent = `Pour Mac et Windows. Version ${rel.v}`;
     const items = rel.body.split('\n').filter((l) => /^\s*[-*] /.test(l)).slice(0, 5).map((l) => '<li>' + safe(l.replace(/^\s*[-*] /, '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') + '</li>');
     if (items.length) { $('newsVer').textContent = rel.v; $('newsList').innerHTML = items.join(''); $('news').hidden = false; }
   })();
-
-  /* ---------- Après un téléchargement : comment ouvrir l'app la première fois ---------- */
-  const help = $('help');
-  if (help && help.showModal) {
-    document.addEventListener('click', (e) => { const a = e.target.closest('a[href*="/releases/latest/download/"]'); if (!a) return; const win = /\.exe$/i.test(a.href); $('helpMac').hidden = win; $('helpWin').hidden = !win; $('helpRetry').href = a.href; setTimeout(() => { if (!help.open) help.showModal(); }, 400); });
-    $('helpClose').addEventListener('click', () => help.close()); help.addEventListener('click', (e) => { if (e.target === help) help.close(); });
-  }
   if (isWin) root.classList.add('win');
 })();
