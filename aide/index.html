@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aide et installation d’ONYX Ember</title>
+<meta name="description" content="Installer ONYX sur Mac et Windows, passer l’alerte du premier lancement, choisir un modèle selon la mémoire, brancher Claude ou ChatGPT.">
+<meta name="theme-color" content="#07050b">
+<meta property="og:title" content="Aide et installation d’ONYX Ember"><meta property="og:description" content="Installer ONYX sur Mac et Windows, passer l’alerte du premier lancement, choisir un modèle selon la mémoire, brancher Claude ou ChatGPT."><meta property="og:type" content="website"><meta property="og:url" content="https://onyx.ecomsia.fr/aide/"><meta property="og:image" content="https://onyx.ecomsia.fr/assets/og.png?v=4"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://onyx.ecomsia.fr/aide/">
+<script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion: reduce)').matches?' rm':'');</script>
+<link rel="stylesheet" href="/assets/site.css?v=7">
+<link rel="stylesheet" href="/assets/page.css?v=1">
+<script src="/assets/stone.js?v=9" defer></script>
+<script src="/assets/extra.js?v=1" defer></script>
+<script src="/assets/page.js?v=1" defer></script>
+<script src="/assets/menu.js?v=1" defer></script>
+</head>
+<body class="pg">
+<a class="skip" href="#main">Aller au contenu</a>
+<canvas id="stone" aria-hidden="true"></canvas>
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="gHi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eeeaf7"/><stop offset="1" stop-color="#8d86a2"/></linearGradient>
+  <linearGradient id="gLo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0710"/><stop offset="1" stop-color="#2a203a"/></linearGradient>
+  <symbol id="x" viewBox="-4 -4 108 108"><polygon fill="url(#gHi)" points="0,0 0,26.4 73.6,100 100,100"/><polygon fill="#0c0812" points="0,0 26.4,0 100,73.6 100,100"/><polygon fill="url(#gHi)" points="0,100 26.4,100 100,26.4 100,0"/><polygon fill="#0c0812" points="0,100 0,73.6 73.6,0 100,0"/><path d="M0 0l100 100M100 0L0 100" fill="none" style="stroke:var(--c1,#a970f5)" stroke-width="4.6" stroke-linecap="round"/></symbol>
+</defs></svg>
+<!-- menu -->
+<header class="nav" id="nav">
+  <a class="nav-brand" href="/" aria-label="ONYX, accueil"><svg class="ico" aria-hidden="true"><use href="#x"/></svg><span class="nav-word">ONYX</span></a>
+  <nav class="nav-links" aria-label="Navigation principale">
+    <button class="nav-p" id="mnBtn" type="button" aria-expanded="false" aria-controls="mn">Produits<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    <a href="/integrations/">Intégrations</a><a href="/securite/">Sécurité</a><a aria-current="page" class="on" href="/aide/">Aide</a>
+  </nav>
+  <a class="nav-cta" href="/#obtenir">Obtenir ONYX</a>
+  <button class="nav-m" id="mnTel" type="button" aria-expanded="false" aria-controls="mn" aria-label="Menu"><i></i><i></i></button>
+  <i class="nav-bar" id="navBar" aria-hidden="true"></i>
+</header>
+<div class="mn" id="mn" hidden>
+  <div class="mn-in">
+    <div class="mn-one"><a class="mn-a hq" href="/"><i class="mn-x" style="--x:url(/assets/x/hq.webp)"></i><span><b>ONYX Ember</b><small>Pour toi, sur ton ordinateur</small></span></a></div>
+    <div class="mn-biz"><a class="mn-h" href="/business/">ONYX BUSINESS<small>Le pack pour les entreprises</small></a>
+      <a class="mn-a team" href="/business/#team"><i class="mn-x" style="--x:url(/assets/x/team.webp)"></i><span><b>Team</b><small>L’app de chaque employé</small></span></a><a class="mn-a core" href="/business/#core"><i class="mn-x" style="--x:url(/assets/x/core.webp)"></i><span><b>Core</b><small>Le serveur, chez vous</small></span></a><a class="mn-a pilot" href="/business/#pilot"><i class="mn-x" style="--x:url(/assets/x/pilot.webp)"></i><span><b>Pilot</b><small>La console du responsable</small></span></a><a class="mn-a hq" href="/business/#hq"><i class="mn-x" style="--x:url(/assets/x/hq.webp)"></i><span><b>HQ</b><small>Notre suivi</small></span></a></div>
+    <div class="mn-more"><a href="/integrations/">Intégrations</a><a href="/securite/">Sécurité et données</a><a aria-current="page" class="on" href="/aide/">Aide et installation</a><a href="/nouveautes/">Nouveautés</a><a class="mn-get" href="/#obtenir">Obtenir ONYX</a></div>
+  </div>
+</div>
+<!-- /menu -->
+
+<main id="main">
+<section class="pg-h" id="top"><i class="slot solo" data-x="hq" aria-hidden="true"></i><h1 class="rv">Lancé en quelques minutes.</h1><p class="lead">L’installation, le premier modèle, tes comptes : tout ce qu’il faut pour commencer, dans l’ordre.</p><p class="ctas"><a class="btn btn-main" href="#installer">Installer ONYX</a><a class="btn btn-ghost" href="#modele">Choisir un modèle</a></p></section>
+<section class="hs" id="installer"><h2 class="h2 rv">Installe-le.</h2>
+  <div class="seg" role="group" aria-label="Ton ordinateur"><button type="button" data-os="mac" class="on" aria-pressed="true">Mac</button><button type="button" data-os="win" aria-pressed="false">Windows</button></div>
+  <div class="os" data-os="mac"><ol class="os-l"><li><h3>Glisse ONYX dans Applications.</h3><p>Ouvre le fichier <b>.dmg</b> reçu, puis glisse l’icône dans le dossier.</p></li><li><h3>Ouvre-le une première fois.</h3><p>macOS affiche une alerte, parce que notre certificat n’est pas encore reconnu par Apple. Clique sur <b>Terminé</b>.</p></li><li><h3>Autorise-le.</h3><p>Dans <b>Réglages Système</b>, puis <b>Confidentialité et sécurité</b>, clique sur <b>Ouvrir quand même</b>. C’est la seule fois.</p></li></ol><figure class="dg" aria-label="Schéma de la page Confidentialité et sécurité"><div class="dg-s"><i></i><i></i><i class="on">Confidentialité et sécurité</i><i></i></div><div class="dg-m"><b>Sécurité</b><p>« ONYX » a été bloqué pour protéger votre Mac.</p><span class="dg-b">Ouvrir quand même</span></div></figure></div>
+  <div class="os" data-os="win" hidden><ol class="os-l"><li><h3>Ouvre le fichier .exe reçu.</h3><p>Il est dans ton dossier Téléchargements. Double-clique dessus.</p></li><li><h3>Affiche la suite.</h3><p>Windows dit qu’il a protégé ton ordinateur, parce qu’il ne connaît pas encore notre certificat. Clique sur <b>Informations complémentaires</b>.</p></li><li><h3>Lance-le.</h3><p>Clique sur <b>Exécuter quand même</b>. ONYX s’installe et s’ouvre.</p></li></ol><figure class="dg win" aria-label="Schéma de l’alerte de Windows"><div class="dg-m"><b>Windows a protégé votre ordinateur</b><p>Application : ONYX<br>Éditeur : XTSR</p><span class="dg-b">Exécuter quand même</span></div></figure></div>
+</section>
+<section class="mem" id="modele"><h2 class="h2 rv">Quel modèle pour ton ordinateur ?</h2><p class="lead">Un modèle d’IA se charge en mémoire. Glisse jusqu’à la tienne, ONYX fait le même calcul dans sa bibliothèque.</p>
+  <div class="mem-b"><label for="ram"><output id="ramv">16 Go</output> de mémoire</label><input id="ram" type="range" min="0" max="7" step="1" value="1" aria-valuetext="16 Go"></div>
+  <ul class="mem-l"><li data-g="3" style="--w:21%"><b>Petit modèle</b><span>3 Go, questions courtes, résumés</span><em></em></li><li data-g="5" style="--w:28%"><b>Modèle courant</b><span>5 Go, discussion, lettres, traductions</span><em></em></li><li data-g="9" style="--w:37%"><b>Modèle moyen</b><span>9 Go, documents complets, code simple</span><em></em></li><li data-g="19" style="--w:54%"><b>Grand modèle</b><span>19 Go, sites, apps, longs projets</span><em></em></li><li data-g="42" style="--w:80%"><b>Très grand modèle</b><span>42 Go, travail exigeant, plus lent</span><em></em></li><li data-g="65" style="--w:100%"><b>Géant</b><span>65 Go, le plus capable, pour les grosses machines</span><em></em></li></ul></section>
+<section class="sq" id="comptes"><h2 class="h2 rv">Ajoute Claude ou ChatGPT.</h2><ol class="sq-l"><li><h3>Avec ton compte.</h3><p>Réglages, « Comptes &amp; modèles », puis « Se connecter ». Ton abonnement suffit, sans clé.</p></li><li><h3>Avec une clé.</h3><p>DeepSeek, Mistral, OpenRouter et d’autres : choisis le service, colle ta clé. Elle est chiffrée sur ton ordinateur.</p></li><li><h3>Change quand tu veux.</h3><p>Le menu du modèle, sous la zone d’écriture, passe d’une IA à l’autre. Chaque discussion garde la sienne.</p></li></ol></section>
+<section class="faq2" id="questions"><h2 class="h2 rv">Si ça coince</h2>
+  <details><summary>L’IA de mon ordinateur est lente</summary><p>Prends un modèle plus petit, ou ouvre Tableau de bord, « Avancé », puis « Trouver le plus rapide » : ONYX essaie plusieurs réglages et garde le meilleur. Ferme aussi les apps gourmandes en mémoire.</p></details>
+  <details><summary>ONYX affiche « Service arrêté »</summary><p>Quitte ONYX et rouvre-le. Si macOS demande ton mot de passe de session, c’est pour lire tes clés chiffrées : choisis « Toujours autoriser ».</p></details>
+  <details><summary>Où sont mes discussions et mes fichiers ?</summary><p>Sur ton ordinateur. Les fichiers créés sont dans le dossier choisi sous la zone d’écriture ; les discussions restent dans ONYX, même après une mise à jour.</p></details>
+  <details><summary>Et les mises à jour ?</summary><p>ONYX les cherche seul et les installe quand tu ne t’en sers pas. Tes discussions et tes réglages ne bougent pas.</p></details>
+  <details><summary>Je suis toujours bloqué</summary><p>Écris à <a href="mailto:contact@ecomsia.fr?subject=Aide%20ONYX">contact@ecomsia.fr</a> avec ta version d’ONYX, ton système et ce qui s’affiche.</p></details></section>
+<section class="end"><i class="slot" data-x="hq" aria-hidden="true"></i><h2 class="h2 rv">À toi de demander.</h2><p class="ctas"><a class="btn btn-main" href="/#obtenir">Obtenir ONYX</a><a class="btn btn-ghost" href="/nouveautes/">Voir les nouveautés</a></p></section>
+</main>
+<footer class="foot">
+  <div class="foot-b"><svg class="ico" aria-hidden="true"><use href="#x"/></svg><span>ONYX, par XTSR</span></div>
+  <nav aria-label="Liens du pied de page"><a href="/">ONYX Ember</a><a href="/business/">ONYX BUSINESS</a><a href="/integrations/">Intégrations</a><a href="/securite/">Sécurité</a><a href="/aide/">Aide</a><a href="/nouveautes/">Nouveautés</a><a href="mailto:contact@ecomsia.fr">Contact</a><a href="/legal/mentions-legales/">Mentions légales</a><a href="/legal/cgv/">CGV</a><a href="/legal/cgu/">CGU</a><a href="/legal/confidentialite/">Confidentialité</a></nav>
+</footer>
+</body>
+</html>

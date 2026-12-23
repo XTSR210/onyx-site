@@ -364,8 +364,6 @@
   // Les liens arrivent au bon moment de la scène, pas à son début encore vide.
   const AT = { direct: .015, integrations: .3, business: .03 }, goTo = (id, how) => { const s = scenes.find((x) => x.el.id === id); if (!s) return false; measure(); scrollTo({ top: s.top + AT[id] * s.len, behavior: how }); return true; };
   if (!rm) { document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'), id = a && a.hash.slice(1); if (!id || !(id in AT) || !goTo(id, 'smooth')) return; e.preventDefault(); history.pushState(null, '', a.hash); const t = $(id); t.tabIndex = -1; t.focus({ preventScroll: true }); }); addEventListener('load', () => { const id = location.hash.slice(1); if (id in AT) setTimeout(() => goTo(id, 'instant'), 60); }); }
-  const links = $$('.nav-links a'), spy = new IntersectionObserver((l) => { for (const e of l) links.forEach((a) => { if (a.hash === '#' + e.target.id) a.classList.toggle('on', e.isIntersecting); }); }, { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach((a) => { const s = document.querySelector(a.hash); if (s) spy.observe(s); });
   if (wall) { const near = new IntersectionObserver((l) => { if (l.some((e) => e.isIntersecting)) { loadApps(); near.disconnect(); } }, { rootMargin: '250% 0px' }); near.observe(wall.closest('section')); if ($('planA')) near.observe($('planA')); const calm = window.requestIdleCallback || ((f) => setTimeout(f, 400)); addEventListener('load', () => setTimeout(() => calm(loadApps), 4200)); }
   if (vid && rm) { vid.controls = true; vid.preload = 'metadata'; }
 

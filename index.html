@@ -20,9 +20,10 @@
 <link rel="preconnect" href="https://api.github.com" crossorigin>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX Ember","alternateName":"ONYX","description":"Claude, ChatGPT et une IA locale dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","url":"https://onyx.ecomsia.fr/","downloadUrl":"https://github.com/XTSR210/ONYX_EMBER/releases/latest","image":"https://onyx.ecomsia.fr/assets/og.png","publisher":{"@type":"Organization","name":"XTSR"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX BUSINESS","description":"Le pack entreprise d’ONYX : ONYX Team pour les employés, ONYX Core pour le serveur, ONYX Pilot pour le responsable, ONYX HQ pour le suivi.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","url":"https://onyx.ecomsia.fr/#business","publisher":{"@type":"Organization","name":"XTSR"}}]</script>
 <script>{const q=(s)=>matchMedia(s).matches;document.documentElement.className='js'+(q('(prefers-reduced-motion: reduce)')||q('(max-height:480px) and (orientation:landscape) and (pointer:coarse)')?' rm':'');}</script>
-<link rel="stylesheet" href="assets/site.css?v=6">
+<link rel="stylesheet" href="assets/site.css?v=7">
 <script src="assets/stone.js?v=9" defer></script>
-<script src="assets/site.js?v=10" defer></script>
+<script src="assets/site.js?v=11" defer></script>
+<script src="/assets/menu.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -34,14 +35,26 @@
   <symbol id="x" viewBox="-4 -4 108 108"><polygon fill="url(#gHi)" points="0,0 0,26.4 73.6,100 100,100"/><polygon fill="#0c0812" points="0,0 26.4,0 100,73.6 100,100"/><polygon fill="url(#gHi)" points="0,100 26.4,100 100,26.4 100,0"/><polygon fill="#0c0812" points="0,100 0,73.6 73.6,0 100,0"/><path d="M0 0l100 100M100 0L0 100" fill="none" style="stroke:var(--c1,#a970f5)" stroke-width="4.6" stroke-linecap="round"/></symbol>
 </defs></svg>
 
+<!-- menu -->
 <header class="nav" id="nav">
-  <a class="nav-brand" href="#top" aria-label="ONYX, haut de page"><svg class="ico" aria-hidden="true"><use href="#x"/></svg><span class="nav-word">ONYX</span></a>
+  <a class="nav-brand" href="/" aria-label="ONYX, accueil"><svg class="ico" aria-hidden="true"><use href="#x"/></svg><span class="nav-word">ONYX</span></a>
   <nav class="nav-links" aria-label="Navigation principale">
-    <a href="#direct">En direct</a><a href="#outils">Outils</a><a href="#integrations">Intégrations</a><a href="#business">BUSINESS</a><a href="#questions">Questions</a>
+    <button class="nav-p" id="mnBtn" type="button" aria-expanded="false" aria-controls="mn">Produits<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    <a href="/integrations/">Intégrations</a><a href="/securite/">Sécurité</a><a href="/aide/">Aide</a>
   </nav>
-  <a class="nav-cta" href="#obtenir">Obtenir ONYX</a>
+  <a class="nav-cta" href="/#obtenir">Obtenir ONYX</a>
+  <button class="nav-m" id="mnTel" type="button" aria-expanded="false" aria-controls="mn" aria-label="Menu"><i></i><i></i></button>
   <i class="nav-bar" id="navBar" aria-hidden="true"></i>
 </header>
+<div class="mn" id="mn" hidden>
+  <div class="mn-in">
+    <div class="mn-one"><a class="mn-a hq" href="/"><i class="mn-x" style="--x:url(/assets/x/hq.webp)"></i><span><b>ONYX Ember</b><small>Pour toi, sur ton ordinateur</small></span></a></div>
+    <div class="mn-biz"><a class="mn-h" href="/business/">ONYX BUSINESS<small>Le pack pour les entreprises</small></a>
+      <a class="mn-a team" href="/business/#team"><i class="mn-x" style="--x:url(/assets/x/team.webp)"></i><span><b>Team</b><small>L’app de chaque employé</small></span></a><a class="mn-a core" href="/business/#core"><i class="mn-x" style="--x:url(/assets/x/core.webp)"></i><span><b>Core</b><small>Le serveur, chez vous</small></span></a><a class="mn-a pilot" href="/business/#pilot"><i class="mn-x" style="--x:url(/assets/x/pilot.webp)"></i><span><b>Pilot</b><small>La console du responsable</small></span></a><a class="mn-a hq" href="/business/#hq"><i class="mn-x" style="--x:url(/assets/x/hq.webp)"></i><span><b>HQ</b><small>Notre suivi</small></span></a></div>
+    <div class="mn-more"><a href="/integrations/">Intégrations</a><a href="/securite/">Sécurité et données</a><a href="/aide/">Aide et installation</a><a href="/nouveautes/">Nouveautés</a><a class="mn-get" href="/#obtenir">Obtenir ONYX</a></div>
+  </div>
+</div>
+<!-- /menu -->
 
 <main id="main" tabindex="-1">
 
@@ -234,7 +247,7 @@
     <article class="bz-app hq"><div class="bz-t"><svg class="ico big" aria-hidden="true"><use href="#x"/></svg><h3>ONYX <em>HQ</em></h3><p class="who">Notre suivi, de notre côté</p><ul><li>Nous gérons vos licences et vos postes, et nous voyons si votre serveur s’arrête.</li><li>Nous recevons des compteurs et la liste des postes sous licence : jamais vos messages ni vos documents.</li><li>Si vous l’autorisez, nous aidons à distance : diagnostic et redémarrage du service.</li></ul></div>
       <div class="ui" aria-hidden="true"><div class="ui-h"><b>Votre licence</b><span>Serveur en ligne</span></div><div class="seat"><div class="donut"><b>18<small>/25</small></b></div><p><b>18 postes utilisés</b><span>7 encore libres</span></p></div><div class="beat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></article>
 
-    <div class="bz-map" id="bzMap"><h3>Tout est relié.</h3>
+    <div class="bz-map" id="bzMap"><h3>Tout est relié.</h3><a class="btn btn-ghost bz-go" href="/business/">Voir chaque app en détail</a>
       <div class="map"><svg viewBox="0 0 1000 420" preserveAspectRatio="none" fill="none" aria-hidden="true"><path class="ln l1" pathLength="1" d="M150 226H425"/><path class="ln l2" pathLength="1" d="M575 205C660 190 690 104 790 100"/><path class="ln l3" pathLength="1" d="M575 250C660 262 690 340 790 344"/><path class="pl l1" pathLength="1" d="M150 226H425"/><path class="pl l2" pathLength="1" d="M575 205C660 190 690 104 790 100"/><path class="pl l3" pathLength="1" d="M575 250C660 262 690 340 790 344"/></svg>
         <div class="nd n0 team"><i class="slot" id="s-t0"></i><b>Team</b></div><div class="nd n1 core"><i class="slot" id="s-t1"></i><b>Core</b></div><div class="nd n2 pilot"><i class="slot" id="s-t2"></i><b>Pilot</b></div><div class="nd n3 hq"><i class="slot" id="s-t3"></i><b>HQ</b></div></div>
       <ul class="map-t"><li><b>Au bureau</b><span>En direct sur le réseau local.</span></li><li><b>En télétravail</b><span>Par un relais chiffré, sans ouvrir de port chez vous.</span></li><li><b>Un poste perdu</b><span>Son certificat est révoqué, l’accès s’arrête.</span></li></ul></div>
@@ -244,7 +257,7 @@
 <section class="pin corr" id="business-integrations" style="--len:230" aria-label="Les intégrations d’ONYX BUSINESS">
   <div class="stick">
     <div class="plane up" id="planA" aria-hidden="true"></div>
-    <div class="corr-t" id="corrT"><h2 class="h2">Avec les outils que votre équipe utilise déjà.</h2><p class="sub center">Nous branchons vos services et vos logiciels internes avec vous : comptabilité, clients, fichiers, planning. Votre responsable garde la main sur ce que l’IA peut utiliser.</p></div>
+    <div class="corr-t" id="corrT"><h2 class="h2">Avec les outils que votre équipe utilise déjà.</h2><p class="sub center">Nous branchons vos services et vos logiciels internes avec vous : comptabilité, clients, fichiers, planning. Votre responsable garde la main sur ce que l’IA peut utiliser. <a href="/integrations/">Voir les 140 services</a></p></div>
     <div class="plane down" id="planB" aria-hidden="true"></div>
   </div>
 </section>
@@ -296,7 +309,7 @@
 
 <footer class="foot">
   <div class="foot-b"><svg class="ico" aria-hidden="true"><use href="#x"/></svg><span>ONYX, par XTSR</span></div>
-  <nav aria-label="Liens du pied de page"><a href="https://github.com/XTSR210/ONYX_EMBER">GitHub</a><a href="mailto:contact@ecomsia.fr">Contact</a><a href="legal/mentions-legales/">Mentions légales</a><a href="legal/cgv/">CGV</a><a href="legal/cgu/">CGU</a><a href="legal/confidentialite/">Confidentialité</a></nav>
+  <nav aria-label="Liens du pied de page"><a href="/">ONYX Ember</a><a href="/business/">ONYX BUSINESS</a><a href="/integrations/">Intégrations</a><a href="/securite/">Sécurité</a><a href="/aide/">Aide</a><a href="/nouveautes/">Nouveautés</a><a href="mailto:contact@ecomsia.fr">Contact</a><a href="/legal/mentions-legales/">Mentions légales</a><a href="/legal/cgv/">CGV</a><a href="/legal/cgu/">CGU</a><a href="/legal/confidentialite/">Confidentialité</a></nav>
   <p>Les marques citées appartiennent à leurs propriétaires. Les écrans dessinés sur cette page sont des reconstitutions, avec des données d’exemple. Statistiques de visite anonymes, sans cookies.</p>
 </footer>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "646f4e8ddfab4dddbf5f80896f4b094e"}'></script>
