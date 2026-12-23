@@ -44,11 +44,12 @@
     for (const e of $$('#heroIn > .h1, #heroIn > .lead, #heroIn > .ctas, #heroIn > .caption, #heroIn > .ember-label')) if (e._o !== undefined || p > .002) { e.style.animation = 'none'; fade(e, o); put(e, `translate3d(0,${(-40 * (1 - o)).toFixed(1)}px,0)`); }
     const orb = $('orbit'); if (orb && (orb._o !== undefined || p > .002)) { orb.style.animation = 'none'; fade(orb, 1 - seg(p, .25, .7)); put(orb, `scale(${(1 + k * 1.1).toFixed(3)})`); }
   });
+  let rang = false;
   const poseHero = (now) => {
-    const r = lx.getBoundingClientRect(), t = ready < 0 ? (now - t0) / 1000 : 0, a = ease5(seg(t, .1, 1.9)), z = inn(seg(heroP, .08, .95)), k = io(seg(heroP, .04, .7));
+    const r = lx.getBoundingClientRect(), t = ready < 0 ? (now - t0) / 1000 : 0, a = seg(t, .1, 1.7), z = inn(seg(heroP, .08, .95)), k = io(seg(heroP, .04, .7));
     X0.x = lerp(r.left + r.width / 2, vw / 2, k); X0.y = lerp(r.top + r.height / 2, vh / 2, k); X0.w = lerp(r.width, Math.max(vw, vh) * 3.4, z);
-    X0.s = (1 - a) * .52 + inn(seg(heroP, .3, .95)) * 1.25; X0.rx = (1 - a) * -.45 + hero.ry * .32 * (1 - k); X0.ry = (1 - a) * 1.3 + hero.rx * .5 * (1 - k) + k * Math.PI; X0.rz = 0;
-    X0.g = ease5(seg(t, 1, 1.75)) * (1 + 1.4 * (1 - ease5(seg(t, 1.75, 3.1)))) + k * .9; X0.f = ease5(seg(t, .05, .7)) * (1 - seg(heroP, .74, .97)); X0.a = TINT.hq[0]; X0.b = TINT.hq[1];
+    X0.s = 1 - a; X0.rx = hero.ry * .32 * (1 - k); X0.ry = hero.rx * .5 * (1 - k); X0.rz = 0; if (!rang && a > .4) { rang = true; ST.ripple(X0.x, X0.y); }
+    X0.g = 1 + 1.7 * (1 - ease5(seg(t, .9, 2.4))) + k * .9; X0.f = ease5(seg(t, .05, .3)) * (1 - seg(heroP, .74, .97)); X0.a = TINT.hq[0]; X0.b = TINT.hq[1];
     return X0;
   };
 
@@ -133,18 +134,18 @@
     const T = $('filmT'), W1 = T.firstElementChild, W2 = T.lastElementChild, box = $('screen'), rims = $$('.rim', box), G = gem(); let was = -1, playing = false;
     scene($('film'), (p, pre) => {
       filmP = p; filmPre = pre; if (rm) return; if (pre > 0 && vid.preload !== 'auto') vid.preload = 'auto';
-      const k = inn(seg(p, .1, .32)), e = out(seg(pre, .3, 1)), dx = small ? 30 : 58; put(W1, `translate3d(${(-(1 - e) * 26 - k * dx).toFixed(2)}vw,0,0)`); put(W2, `translate3d(${((1 - e) * 26 + k * dx).toFixed(2)}vw,0,0)`); fade(T, seg(pre, .3, .75) * (1 - seg(p, .1, .19)));
+      const k = inn(seg(p, .1, .32)), e = out(seg(pre, .3, 1)), dx = small ? 30 : 58; put(W1, `translate3d(${(-(1 - e) * 4 - k * dx).toFixed(2)}vw,0,0)`); put(W2, `translate3d(${((1 - e) * 4 + k * dx).toFixed(2)}vw,0,0)`); fade(T, seg(pre, .3, .75) * (1 - seg(p, .1, .19)));
       fade(box, seg(p, .2, .212)); fade(rims[0], seg(p, .6, .7)); fade($('filmSub'), seg(p, .64, .72));
       const on = p > .3 && p < 1; if (on !== playing) { playing = on; if (on) { vid.play().catch(() => { vid.controls = true; }); } else vid.pause(); }
     }, { mood: [-.55, 1.2] });
     const size = () => { const [x, y, w] = slot('screen'); return [x, y, w, w / 1.6]; };
-    poses.push([$('film'), .9, (now) => { const [x, y, w] = slot('s-f'), [bx, by, bw, bh] = size(), k = io(seg(filmP, .05, .21)), u = io(seg(filmP, .24, .46)); return [Object.assign(G, { x: lerp(x, bx, k), y: lerp(y, by, k), w: lerp(w, Math.min(bh * .91, bw), k), f: seg(filmPre, .3, .8) * (1 - seg(filmP, .37, .46)), g: 1 + k * 2, ry: (1 - k) * (Math.sin(now / 1500) * .5 + hero.rx * .4 + (1 - out(seg(filmPre, .3, 1))) * 1.3), rx: (1 - k) * Math.cos(now / 1900) * .2 + k * -.45 * (1 - u), rz: k * .12 * (1 - u) })]; }]);
+    poses.push([$('film'), .9, (now) => { const [x, y, w] = slot('s-f'), [bx, by, bw, bh] = size(), k = io(seg(filmP, .05, .21)), u = io(seg(filmP, .24, .46)); return [Object.assign(G, { x: lerp(x, bx, k), y: lerp(y, by, k), w: lerp(w, Math.min(bh * .91, bw), k), f: seg(filmPre, .3, .4) * (1 - seg(filmP, .37, .46)), s: 1 - seg(filmPre, .35, .95), g: 1 + k * 2, ry: (1 - k) * (Math.sin(now / 1500) * .28 + hero.rx * .3), rx: (1 - k) * Math.cos(now / 1900) * .14 + k * -.32 * (1 - u), rz: k * .08 * (1 - u) })]; }]);
     // La fente suit le X affiché, image par image : mêmes traits, même centre, même perspective. Puis elle rejoint les coins de la vidéo.
     slit = () => {
       if (rm) return; const p = filmP, key = p <= .19 ? 0 : p >= .66 ? 1 : p; if (key === was && key !== p) return; was = key; if (!key) return;
       if (key === 1) { vid.style.clipPath = rims[1].style.clipPath = 'none'; put(vid, ''); return; }
-      const v = ST && ST.ok && held.get(G), [bx, by, bw, bh] = size(), a = .0177 + .05 * out(seg(p, .2, .28)) + .9323 * io(seg(p, .25, .64)), z = v ? io(seg(p, .39, .64)) : 1, zoom = 1.12 - .12 * io(seg(p, .22, .64));
-      const at = (d, grow) => xShape(Math.min(1, a + d)).map(([x, y]) => { const m = v ? ST.project(v, x * grow, -y * grow, .256) : [bx, by]; return [lerp(m[0], bx + x * grow * bw / 2, z) - bx, lerp(m[1], by + y * grow * bh / 2, z) - by]; });
+      const v = ST && ST.ok && held.get(G), [bx, by, bw, bh] = size(), a = .0177 + .05 * out(seg(p, .2, .28)) + .9323 * io(seg(p, .25, .64)), z = v ? io(seg(p, .39, .64)) : 1, zoom = 1.12 - .12 * io(seg(p, .22, .64)), far = v ? 1 - Math.pow(1 - Math.min(1, (1 - v.s) / .5), 3) : 1;
+      const at = (d, grow) => xShape(Math.min(1, a + d)).map(([x, y]) => { const m = v ? ST.project(v, x * grow * far, -y * grow * far, .256) : [bx, by]; return [lerp(m[0], bx + x * grow * bw / 2, z) - bx, lerp(m[1], by + y * grow * bh / 2, z) - by]; });
       const css = (l, s, pad) => `polygon(${l.map(([x, y]) => `${(x / s + bw / 2 + pad).toFixed(1)}px ${(y / s + bh / 2 + pad).toFixed(1)}px`).join(',')})`;
       put(vid, `scale(${zoom.toFixed(4)})`); vid.style.clipPath = css(at(0, 1), zoom, 0); const r = 2.6 / (bh / 2); rims[1].style.clipPath = css(at(r, 1 + r), 1, 3);
     };
@@ -176,7 +177,7 @@
   /* ---------- 6. IA locale ---------- */
   if ($('locale')) {
     const TX = 'Voici le résumé de ton contrat. Il dure un an et se renouvelle tout seul, sauf si tu préviens deux mois avant la fin. Le prix peut augmenter une fois par an, de 3 % au plus. Le point à surveiller : les frais de résiliation, article 9.', ty = typer($('ltxt'), TX), arcs = $$('#wifi path:not(.cut)'), G = gem(); let P = 0, lit = false;
-    poses.push([$('locale'), 0, (now) => { const [x, y, w] = slot('s-l'), k = out(seg(P, .46, .6)); return [Object.assign(G, { x, y, w: w * (.35 + .65 * k), f: seg(P, .46, .5), g: 1.1 + 3 * (1 - seg(P, .47, .66)), s: (1 - k) * .5, ry: (1 - k) * 1.7 + Math.sin(now / 1300) * .4 + hero.rx * .3, rx: Math.cos(now / 1700) * .16 })]; }]);
+    poses.push([$('locale'), 0, (now) => { const [x, y, w] = slot('s-l'); return [Object.assign(G, { x, y, w, f: seg(P, .46, .48), g: 1.1 + 2 * (1 - seg(P, .5, .68)), s: 1 - seg(P, .46, .62), ry: Math.sin(now / 1300) * .28 + hero.rx * .3, rx: Math.cos(now / 1700) * .16 })]; }]);
     scene($('locale'), (p) => {
       P = p; if (!rm) { fade($('wifi').firstElementChild, 1 - seg(p, .42, .46)); if (p > .47 !== lit) { lit = !lit; if (lit && ST) { const [x, y] = slot('s-l'); ST.ripple(x, y); } } }
       const o = seg(p, .12, .34); arcs.forEach((a, i) => { a.style.opacity = 1 - c01(o * 3 - i) * .88; }); $('wifi').style.setProperty('--cut', seg(p, .3, .4).toFixed(3)); cls($('wifi'), 'off', p > .36);
@@ -229,16 +230,16 @@
     const p = bizP, t = now / 1000, foc = c01((p - F0) / (FL * 4)) * 4, fi = Math.min(3, Math.floor(foc));
     GEM.forEach((g, i) => {
       // Étapes : ensemble au centre, en ligne, chacune en grand à son tour, puis à sa place dans le schéma.
-      const st = [[0, 's-c', 1], [.085, 's-c', 1], [.165, 's-r' + i, 1], [.198, 's-r' + i, 1]];
+      const own = i === 3 ? 's-c' : 's-r' + i, st = [[0, own, 1], [.085, own, 1], [.165, 's-r' + i, 1], [.198, 's-r' + i, 1]];
       for (let j = 0; j < 4; j++) { const s = F0 + j * FL, id = i === j ? 'big' + j : 's-m' + i; st.push([s + .03, id, i === j ? 2 : .55], [s + FL - .018, id, i === j ? 2 : .55]); }
       st.push([.865, 's-t' + i, 1], [1.01, 's-t' + i, 1]);
       let n = 0; while (n < st.length - 2 && p >= st[n + 1][0]) n++; const A = st[n], B = st[n + 1], k = io(seg(p, A[0], B[0]));
       const at = (id) => id.startsWith('big') ? (small ? [vw * .5, vh * .235, Math.min(vw * .42, vh * .2)] : [vw * .705, vh * .36, Math.min(vw * .23, vh * .42)]) : slot(id), a = at(A[1]), b = at(B[1]);
       g.x = lerp(a[0], b[0], k); g.y = lerp(a[1], b[1], k); g.w = lerp(a[2], b[2], k); g.g = lerp(A[2], B[2], k) * .8; const big = A[1] === 'big' + i && B[1] === 'big' + i ? 1 : A[1] !== B[1] ? k * (B[1] === 'big' + i ? 1 : 0) + (1 - k) * (A[1] === 'big' + i ? 1 : 0) : 0;
-      g.ry = (A[1] !== B[1] ? Math.sin(k * Math.PI) : 0) * 1.05 + Math.sin(t * .55 + i) * (.16 + .34 * big) + hero.rx * .2; g.rx = Math.cos(t * .43 + i * 1.7) * (.08 + .13 * big) + hero.ry * .12;
-      const sp = seg(p, .085, .165); g.s = sp > 0 && sp < 1 ? Math.sin(sp * Math.PI) * .55 : 0;
-      // Avant la séparation : un seul X, violet comme ONYX Ember ; les couleurs naissent en s'écartant.
-      const col = seg(p, .09, .15); g.a = mix3(TINT.hq[0], TINT[KEYS[i]][0], col); g.b = mix3(TINT.hq[1], TINT[KEYS[i]][1], col); g.f = bizPre * (i === 3 || p > .088 ? 1 : 0);
+      const sp = seg(p, .085, .165); g.ry = (A[1] !== B[1] ? Math.sin(k * Math.PI) : 0) * .4 + Math.sin(t * .55 + i * sp) * (.16 + .18 * big) + hero.rx * .2; g.rx = Math.cos(t * .43 + i * 1.7 * sp) * (.08 + .08 * big) + hero.ry * .12;
+      g.s = i === 3 ? 1 - bizPre : 1 - seg(p, .1 + i * .014, .15 + i * .014);
+      // D'abord un seul X, violet comme ONYX Ember ; les trois autres naissent à leur place, chacun dans sa couleur.
+      g.a = TINT[KEYS[i]][0]; g.b = TINT[KEYS[i]][1]; g.f = seg(bizPre, 0, .15) * (i === 3 || p > .1 + i * .014 ? 1 : 0);
     });
     const on = p > F0 && p < F0 + FL * 4 ? KEYS[fi] : 'hq'; ST.goal = TINT[on]; return GEM;
   };
@@ -252,12 +253,12 @@
   /* ---------- 10. L'offre et les questions : des X en 3D qui réagissent ---------- */
   if ($('s-o0')) {
     const G = ['hq', 'team', 'core', 'pilot', 'hq'].map(gem), hov = [0, 0], cards = $$('.offer'); if (!rm) cards.forEach((c, i) => { c.addEventListener('pointerenter', () => { hov[i] = 1; }); c.addEventListener('pointerleave', () => { hov[i] = 0; }); });
-    const turn = [0, 0]; poses.push([$('obtenir'), .2, (now) => { hov.forEach((h, i) => { turn[i] += (h * Math.PI * 2 - turn[i]) * .06; }); return G.map((g, i) => { const [x, y, w] = slot('s-o' + i), h = turn[i ? 1 : 0], seen = seg(vh - y, 0, vh * .3); return Object.assign(g, { x, y, w, f: seen, s: (1 - out(seen)) * .5, ry: h + (1 - out(seen)) * 1.3 + Math.sin(now / 1200 + i) * .32, rx: Math.cos(now / 1500 + i) * .14, g: .9 + (h / 6.3) * .9 }); }); }]);
+    const turn = [0, 0]; poses.push([$('obtenir'), .2, (now) => { hov.forEach((h, i) => { turn[i] += (h - turn[i]) * .08; }); return G.map((g, i) => { const [x, y, w] = slot('s-o' + i), h = turn[i ? 1 : 0], seen = seg(vh - y, 0, vh * .3); return Object.assign(g, { x, y, w: w * (1 + h * .08), f: seg(seen, 0, .2), s: 1 - seen, ry: Math.sin(now / 1200 + i) * .26 * (1 - h), rx: Math.cos(now / 1500 + i) * .12 * (1 - h), g: .9 + h * 1.1 }); }); }]);
     scene($('obtenir'), () => {}, { free: true, mood: [.55, 1] });
   }
   if ($('s-q')) {
     const G = gem(); let hit = -1e6; $$('.faq details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) { hit = performance.now(); if (ST && !rm) { const [x, y] = slot('s-q'); ST.ripple(x, y); } } }));
-    poses.push([$('questions'), .2, (now) => { const [x, y, w] = slot('s-q'), h = Math.exp(-(now - hit) / 420), k = out(seg(vh - y, 0, vh * .5)); return [Object.assign(G, { x, y, w: w * (1 + h * .08), f: k, s: (1 - k) * .5 + h * .14, g: 1 + h * 2.2, ry: scrollY / vh * 2.4 + now / 5200, rx: Math.cos(now / 2100) * .22 })]; }]);
+    poses.push([$('questions'), .2, (now) => { const [x, y, w] = slot('s-q'), h = Math.exp(-(now - hit) / 420), k = seg(vh - y, vh * .06, vh * .5); return [Object.assign(G, { x, y, w: w * (1 + h * .06), f: seg(k, 0, .2), s: 1 - k, g: 1 + h * 2.2, ry: Math.sin(now / 1900) * .34 + hero.rx * .3, rx: Math.cos(now / 2100) * .14 })]; }]);
     scene($('questions'), () => {}, { free: true, mood: [-.7, 1.15] });
   }
 
@@ -266,10 +267,10 @@
     const G = gem(), L = [...$('endWord').children]; let P = 0, done = false;
     scene($('fin'), (p, pre) => {
       if (rm) return; P = c01(pre * .3 + p * .7);
-      L.slice(0, 3).forEach((l, i) => { const k = out(seg(P, .28 + i * .05, .66 + i * .04)), f = 1 - k; put(l, f ? `translate3d(${([-60, -14, 34][i] * f).toFixed(2)}vw,${([10, -70, 64][i] * f).toFixed(2)}vh,0) rotate(${([-50, 24, 40][i] * f).toFixed(1)}deg) scale(${(1 + 1.6 * f).toFixed(3)})` : ''); fade(l, seg(P, .28 + i * .05, .46 + i * .05)); });
-      const t = seg(P, .72, .84); fade($('endT'), t); put($('endT'), `translate3d(0,${((1 - out(t)) * 46).toFixed(1)}px,0)`); if (P > .69 !== done) { done = !done; if (done && ST) { const [x, y] = slot('s-end'); ST.ripple(x, y); } }
+      L.slice(0, 3).forEach((l, i) => { const k = out(seg(P, .53 + i * .055, .82 + i * .03)), f = 1 - k; put(l, f ? `translate3d(${([-60, -14, 34][i] * f).toFixed(2)}vw,${([10, -70, 64][i] * f).toFixed(2)}vh,0) rotate(${([-50, 24, 40][i] * f).toFixed(1)}deg) scale(${(1 + 1.6 * f).toFixed(3)})` : ''); fade(l, seg(P, .53 + i * .055, .66 + i * .055)); });
+      const t = seg(P, .86, .95); fade($('endT'), t); put($('endT'), `translate3d(0,${((1 - out(t)) * 46).toFixed(1)}px,0)`); if (P > .74 !== done) { done = !done; if (done && ST) { const [x, y] = slot('s-end'); ST.ripple(x, y); } }
     }, { mood: [0, 1] });
-    poses.push([$('fin'), .34, (now) => { const [x, y, w] = slot('s-end'), k = io(seg(P, .24, .7)), e = 1 - k; return [Object.assign(G, { x: lerp(vw / 2, x, k), y: lerp(vh / 2, y, k), w: lerp(Math.min(vh, vw) * .82, w, k), f: seg(P, .24, .36), s: e * .62, ry: e * 1.9 + hero.rx * .4, rx: e * -.55 + hero.ry * .25, g: 1 + 1.5 * e + 1.8 * Math.max(0, 1 - Math.abs(P - .7) * 12) })]; }]);
+    poses.push([$('fin'), .34, (now) => { const [x, y, w] = slot('s-end'), k = io(seg(P, .46, .74)), e = 1 - k; return [Object.assign(G, { x: lerp(vw / 2, x, k), y: lerp(vh / 2, y, k), w: lerp(Math.min(vh, vw) * .74, w, k), f: seg(P, .22, .26), s: 1 - seg(P, .22, .48), ry: hero.rx * .4, rx: hero.ry * .25, g: 1 + 1.5 * e + 1.8 * Math.max(0, 1 - Math.abs(P - .75) * 12) })]; }]);
   }
 
   /* ---------- Moteur ---------- */
@@ -278,13 +279,14 @@
   // Chaque X garde son élan : la pose demandée par le défilement est rejointe en douceur, et il s'assemble toujours sous les yeux.
   const held = new Map(); let shot = 0, wasY = scrollY;
   const glide = (G, dt) => {
-    shot++; const e = (ms) => 1 - Math.exp(-dt / ms), eF = e(150), eS = e(210), eR = e(170), eW = e(95), eG = e(140), dy = scrollY - wasY, R = []; wasY = scrollY; const turn = (d) => { d = (d + Math.PI) % (Math.PI * 2); return (d < 0 ? d + Math.PI * 2 : d) - Math.PI; };
+    shot++; const e = (ms) => 1 - Math.exp(-dt / ms), eF = e(110), eS = e(80), eR = e(170), eW = e(95), eG = e(140), dy = scrollY - wasY, R = []; wasY = scrollY; const turn = (d) => { d = (d + Math.PI) % (Math.PI * 2); return (d < 0 ? d + Math.PI * 2 : d) - Math.PI; };
+    const grow = (v, to) => { v.s += Math.max(-dt / 950, Math.min(dt / 480, (to - v.s) * eS)); if (v.s < .0015) v.s = 0; v.rx = v.qx + v.s * .14; v.ry = v.qy - v.s * .38; v.rz = v.qz; };
     for (const g of G) {
       let v = held.get(g); if (!v) held.set(g, v = { f: 0, n: -9 });
-      if (v.n < shot - 1 && v.f < .02) Object.assign(v, { f: 0, s: Math.max(g.s || 0, .24) + .22, rx: (g.rx || 0) - .3, ry: (g.ry || 0) - .9, rz: g.rz || 0, w: g.w * .82, g: g.g ?? 1 });
-      v.n = shot; v.x = g.x; v.y = g.y; v.a = g.a; v.b = g.b; v.f += (g.f - v.f) * eF; v.s += ((g.s || 0) - v.s) * eS; v.w += (g.w - v.w) * eW; v.g += ((g.g ?? 1) - v.g) * eG; for (const k of ['rx', 'ry', 'rz']) v[k] += turn((g[k] || 0) - v[k]) * eR; if (v.s < .0015) v.s = 0;
+      if (v.n < shot - 1 && v.f < .02) Object.assign(v, { f: 0, s: 1, qx: g.rx || 0, qy: g.ry || 0, qz: g.rz || 0, w: g.w, g: g.g ?? 1 });
+      v.n = shot; v.x = g.x; v.y = g.y; v.a = g.a; v.b = g.b; v.f += (g.f - v.f) * eF; v.w += (g.w - v.w) * eW; v.g += ((g.g ?? 1) - v.g) * eG; v.qx += turn((g.rx || 0) - v.qx) * eR; v.qy += turn((g.ry || 0) - v.qy) * eR; v.qz += turn((g.rz || 0) - v.qz) * eR; grow(v, g.s || 0);
     }
-    for (const v of held.values()) { if (v.n !== shot) { if (v.f < .01) { v.f = 0; continue; } v.f -= v.f * e(120); v.s += (.6 - v.s) * e(300); v.y -= dy; } R.push(v); }
+    for (const v of held.values()) { if (v.n !== shot) { if (v.f < .01) { v.f = 0; continue; } v.f -= v.f * e(150); v.y -= dy; grow(v, 1); } R.push(v); }
     return R;
   };
   const tick = (now) => {

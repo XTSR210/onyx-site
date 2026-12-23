@@ -28,7 +28,7 @@
     m.x += (m.tx - m.x) * .06; m.y += (m.ty - m.y) * .06; ST.gems = [];
     if (!rm && A) {
       const a = box(A), b = B ? box(B) : [0, 0, 0], side = b[2] > 0, k = side ? io(seg(sy, vh * .06, vh * .86)) : 0, h = Math.exp(-(now - hit) / 460), up = out(seg(now - t0, 120, 1500)), away = side ? 1 : 1 - seg(sy, vh * .3, vh * .75), end = side ? 1 - seg(-(b[1] + b[2]), 0, 60) : 1;
-      Object.assign(G, { x: lerp(a[0], b[0], k), y: lerp(a[1], b[1], k), w: lerp(a[2], b[2], k) * (.55 + .45 * up) * (1 + h * .07), f: up * away * end, s: (1 - up) * 1.6 + Math.sin(k * Math.PI) * .5 + h * .2, g: 1.05 + h * 2.1 + (1 - up) * 2, ry: (1 - up) * -4 + k * Math.PI * 2 + sy / vh * .9 * k + m.x * .4 + Math.sin(now / 1900) * .3, rx: m.y * .22 + Math.cos(now / 2300) * .16 }); ST.gems.push(G);
+      Object.assign(G, { x: lerp(a[0], b[0], k), y: lerp(a[1], b[1], k), w: lerp(a[2], b[2], k) * (1 + h * .06), f: seg(up, 0, .3) * away * end, s: 1 - seg(now - t0, 120, 1700), g: 1.05 + h * 2.1 + (1 - up) * 2, ry: (1 - up) * -.38 + m.x * .4 + Math.sin(now / 1900) * .28, rx: m.y * .22 + Math.cos(now / 2300) * .16 }); ST.gems.push(G);
     }
     ST.y = -sy / vh * .11; const mv = 1 - Math.exp(-dt / 520); ST.g += (-.5 + p * 2.1 - ST.g) * mv; ST.z += (1.2 - .35 * p - ST.z) * mv; ST.v += (c01(Math.abs(d) / vh * 1.1) - ST.v) * .09;
     const t = now / 1000, lx = m.tx * .5 * (vw / vh) || Math.sin(t * .13) * .5, ly = -m.ty * .42 || Math.cos(t * .17) * .24; ST.light[0] += (lx - ST.light[0]) * .035; ST.light[1] += (ly - ST.light[1]) * .035;

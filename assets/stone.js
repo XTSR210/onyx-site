@@ -43,7 +43,12 @@ void main(){
   const gem = prog(`attribute vec3 aP,aN;attribute vec4 aK;
 uniform mat4 uV;uniform mat3 uO;uniform vec3 uX;uniform float uK,uS;
 varying vec3 vN,vW,vL;varying vec3 vK;
-void main(){float i=aK.z*1.7+aK.w*.9,an=uS*.07*i,c=cos(an),s=sin(an),o=aK.x>2.5?1.-smoothstep(0.,.55,uS):1.;mat2 R=mat2(c,s,-s,c);vec3 l=vec3(R*aP.xy*o+aK.zw*uS,aP.z+uS*.16*sin(i*3.3)),m=vec3(R*aN.xy,aN.z);vec3 w=uO*l*uK+uX;vL=aP;vW=w;vK=vec3(aK.xy,aN.x);vN=uO*m;gl_Position=uV*vec4(w,1.);}`, `precision highp float;
+void main(){
+  // uS va de 1 (rien) à 0 (le X entier) : les rayons partent du centre, puis la pierre pousse le long, du centre vers les pointes.
+  float A=1.-clamp(uS,0.,1.),L=1.-pow(1.-min(1.,A/.5),3.),B=smoothstep(.3,1.,A),W=smoothstep(0.,1.,(A-.3)*2.2857-abs(aK.y*2.-1.)*.6);vec3 l=aP;
+  if(aK.x>2.5){vec2 r=aK.zw*dot(aP.xy,aK.zw);l.xy=r*L+(aP.xy-r)*(aK.x>3.5?min(1.,.2+L):1.);if(aP.z<0.)l.z=mix(.24,aP.z,B);}
+  else{l.xy=aP.xy-aK.zw*max(0.,dot(aP.xy,aK.zw))*(1.-W);l.z=mix(.24,aP.z,W);}
+  vec3 w=uO*l*uK+uX;vL=aP;vW=w;vK=vec3(aK.xy,aN.x);vN=uO*aN;gl_Position=uV*vec4(w,1.);}`, `precision highp float;
 varying vec3 vN,vW,vL;varying vec3 vK;
 uniform vec3 uE,uA,uB;uniform float uG,uT,uF,uS;
 float box(vec2 p,vec2 c,vec2 s,float b){vec2 d=abs(p-c)-s;return(1.-smoothstep(0.,b,d.x))*(1.-smoothstep(0.,b,d.y));}
@@ -55,16 +60,16 @@ vec3 env(vec3 r){
 void main(){
   vec3 acc=mix(uA,uB,vK.y);
   float run=exp(-pow((vK.y-fract(uT*.22)*1.4+.2)*7.,2.));
-  if(vK.x>3.5){float s=vK.z;float g=exp(-7.*s*s)*smoothstep(0.,.08,vK.y)*smoothstep(1.,.92,vK.y);gl_FragColor=vec4(acc*g*uG*(.42+.5*run)*uF,1.);return;}
+  float q=abs(vK.y*2.-1.),born=smoothstep(.35,1.,1.-uS);
+  if(vK.x>3.5){float s=vK.z/mix(1.-.88*q*q,1.,born);float g=exp(-7.*s*s)*mix((1.-q)*(1.-.35*q),smoothstep(1.,.84,q),born);gl_FragColor=vec4(acc*g*uG*(.42+.5*run)*uF,1.);return;}
   vec3 c;
   if(vK.x>2.5)c=mix(acc,vec3(1.),.18+.3*run)*(.55+.75*uG);
-  else if(vK.x>1.5)c=acc*(.25+1.3*clamp(uS,0.,1.))*(.55+.45*abs(vL.z)*4.);
   else{
     vec3 N=normalize(vN),V=normalize(uE-vW),R=reflect(-V,N);float f=pow(1.-max(dot(N,V),0.),5.);
     if(vK.x<.5){float d=max(dot(N,normalize(vec3(-.42,.62,.78))),0.);c=mix(vec3(.13,.12,.17),vec3(.90,.88,.96),d*d*.92+.05)*mix(1.02,.66,vK.y)+env(R)*.42;}
     else{float z=(vL.x*1.3-vL.y*.8+vL.z)*5.5;float b=smoothstep(.90,1.,abs(fract(z)-.5)*2.);c=vec3(.011,.008,.017)+env(R)*(.13+.87*f)+acc*b*.055;}
   }
-  gl_FragColor=vec4(c,uF);
+  gl_FragColor=vec4(c,vK.x>2.5?uF*mix(smoothstep(1.,.55,q),1.,born):uF);
 }`);
   if (!bg || !gem) return;
 
@@ -81,20 +86,20 @@ void main(){
     for (const i of [0, 1, 2, 0, 2, 3]) out.push(...q[i], ...n, k, ts[i], ...off);
   };
   const half = (R0, E0, E1, R1, k, off) => {
-    const t = [P(...R0, E + Z), P(...E0, E), P(...E1, E), P(...R1, E + Z)], b = [P(...R0, -E - Z), P(...E0, -E), P(...E1, -E), P(...R1, -E - Z)], c = mid([...t, ...b]);
-    quad(D, t, [0, 0, 1, 1], k, off, c); quad(D, b, [0, 0, 1, 1], k, off, c);
-    quad(D, [t[1], b[1], b[2], t[2]], [0, 0, 1, 1], 1, off, c); quad(D, [t[0], b[0], b[1], t[1]], [0, 0, 0, 0], 1, off, c);
-    quad(D, [t[3], t[2], b[2], b[3]], [1, 1, 1, 1], 1, off, c); quad(D, [t[0], t[3], b[3], b[0]], [0, 1, 1, 0], 2, off, c);
+    const cut = (u) => { const m = (a, b) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], r = m(R0, R1), e = m(E0, E1); return [P(...r, E + Z), P(...e, E), P(...e, -E), P(...r, -E - Z)]; };
+    const a = cut(0), z = cut(1), c = mid([...a, ...z]); quad(D, a, [0, 0, 0, 0], 1, off, c); quad(D, z, [1, 1, 1, 1], 1, off, c);
+    // En tranches, pour que la pierre puisse pousser du centre vers les pointes.
+    for (let i = 0; i < 16; i++) { const u = i / 16, v = (i + 1) / 16, p = cut(u), q = cut(v), t = [u, u, v, v]; quad(D, [p[0], p[1], q[1], q[0]], t, k, off, c); quad(D, [p[1], p[2], q[2], q[1]], t, 1, off, c); quad(D, [p[3], p[2], q[2], q[3]], t, k, off, c); }
   };
   half([0, 0], [0, 26.4], [73.6, 100], [100, 100], 0, [-r2, -r2]); half([0, 0], [26.4, 0], [100, 73.6], [100, 100], 1, [r2, r2]);
   half([0, 100], [26.4, 100], [100, 26.4], [100, 0], 0, [r2, -r2]); half([0, 100], [0, 73.6], [73.6, 0], [100, 0], 1, [-r2, r2]);
   for (const [a, b, nx, ny] of [[[-1, 1], [1, -1], r2, r2], [[-1, -1], [1, 1], r2, -r2]]) for (const s of [1, -1]) {
-    const w = .0125, z0 = s * (E + Z - .012), z1 = s * (E + Z + .016), cut = s < 0 ? .93 : 1, p = (e, k, z) => [e[0] * cut + nx * w * k, e[1] * cut + ny * w * k, z];
+    const ax = [(b[0] - a[0]) * r2 / 2, (b[1] - a[1]) * r2 / 2], w = .0125, z0 = s * (E + Z - .012), z1 = s * (E + Z + .016), cut = s < 0 ? .93 : 1, p = (e, k, z) => [e[0] * cut + nx * w * k, e[1] * cut + ny * w * k, z];
     const c = [0, 0, (z0 + z1) / 2];
-    quad(D, [p(a, -1, z1), p(a, 1, z1), p(b, 1, z1), p(b, -1, z1)], [0, 0, 1, 1], 3, [0, 0], c);
-    for (const k of [-1, 1]) quad(D, [p(a, k, z0), p(a, k, z1), p(b, k, z1), p(b, k, z0)], [0, 0, 1, 1], 3, [0, 0], c);
+    quad(D, [p(a, -1, z1), p(a, 1, z1), p(b, 1, z1), p(b, -1, z1)], [0, 0, 1, 1], 3, ax, c);
+    for (const k of [-1, 1]) quad(D, [p(a, k, z0), p(a, k, z1), p(b, k, z1), p(b, k, z0)], [0, 0, 1, 1], 3, ax, c);
     const W = .27, zg = s * (E + Z + .02);
-    for (const [e, k, t] of [[a, -1, 0], [a, 1, 0], [b, 1, 1], [a, -1, 0], [b, 1, 1], [b, -1, 1]]) G.push(e[0] + nx * W * k, e[1] + ny * W * k, zg, k, 0, 0, 4, t, 0, 0);
+    for (const [e, k, t] of [[a, -1, 0], [a, 1, 0], [b, 1, 1], [a, -1, 0], [b, 1, 1], [b, -1, 1]]) G.push(e[0] + nx * W * k, e[1] + ny * W * k, zg, k, 0, 0, 4, t, ...ax);
   }
   const buf = (d) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
   const bTri = buf([-1, -1, 3, -1, -1, 3]), bD = buf(D), bG = buf(G), nD = D.length / 10, nG = G.length / 10;
