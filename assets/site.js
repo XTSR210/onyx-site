@@ -1,175 +1,339 @@
-/* ONYX Ember — site public : téléchargement selon l'ordinateur, version et nouveautés, aide à l'installation, braises, sommaire, vidéo. */
+/* ONYX : le site. Un seul moteur de défilement anime toutes les scènes ; chaque scène reçoit son avancement de 0 à 1. */
 (() => {
-  const root = document.documentElement;
-  const rm = root.classList.contains('rm');
+  'use strict';
+  const root = document.documentElement, rm = root.classList.contains('rm');
+  const $ = (id) => document.getElementById(id), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const c01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v, seg = (p, a, b) => c01((p - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
+  const io = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, out = (k) => 1 - Math.pow(1 - k, 3), inn = (k) => k * k * k;
+  const ST = window.STONE && window.STONE.ok ? window.STONE : null;
   root.classList.add('io');
-  const $ = (id) => document.getElementById(id);
-  const REL = 'https://github.com/XTSR210/ONYX_RELEASES/releases/latest/download/';
-  const LINKS = { mac: REL + 'ONYX-Studio-macOS-arm64.dmg', win: REL + 'ONYX-Studio-Windows-x64.exe', winArm: REL + 'ONYX-Studio-Windows-arm64.exe' };
+  let vw = innerWidth, vh = innerHeight, small = vw < 820;
+  const put = (el, v) => { if (el && el._t !== v) { el._t = v; el.style.transform = v; } };
+  const fade = (el, v) => { v = Math.round(v * 200) / 200; if (el && el._o !== v) { el._o = v; el.style.opacity = v; if (el._h === undefined) el._h = Boolean(el.closest('[aria-hidden="true"]') || el.querySelector('a,button')); if (el._h) el.style.visibility = v ? 'visible' : 'hidden'; } };
+  const cls = (el, k, on) => { if (el) el.classList.toggle(k, on); };
 
-  /* ---- Bouton principal selon l'ordinateur du visiteur ---- */
-  const ua = navigator.userAgent;
-  const isWin = /Windows/i.test(ua);
-  const main = $('dlMain'), alt = $('dlAlt'), cap = $('dlCaption');
-  let capBase = 'Pour macOS, puce Apple (M1 à M5)', rel = null;
-  const fileOf = (href) => decodeURIComponent(href.split('/').pop());
-  const mo = (b) => Math.round(b / 1048576) + ' Mo';
-  const paintCaption = () => {
-    if (!cap || !main) return;
-    const size = rel && rel.size[fileOf(main.href)];
-    cap.textContent = capBase + (rel ? ' · Version ' + rel.v : '') + (size ? ' · ' + mo(size) : '') + ' · Gratuit';
+  /* ---------- Couleurs de la famille ---------- */
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const TINT = { hq: ['#8b5cf6', '#da68f1'], team: ['#1f6bff', '#66c7ff'], core: ['#ffae00', '#ffe27a'], pilot: ['#ff2438', '#ff7d66'] };
+  for (const k in TINT) TINT[k] = TINT[k].map(hex);
+  const mix3 = (a, b, k) => [0, 1, 2].map((i) => lerp(a[i], b[i], k));
+
+  /* ---------- Scènes ---------- */
+  const scenes = [];
+  const scene = (el, fn, o = {}) => { if (!el) return; let at = el; if (o.free) { at = document.createElement('i'); at.className = 'mk'; el.before(at); } scenes.push({ el, at, fn, top: 0, len: 1, last: -1, ...o }); };
+  const measure = () => { vw = innerWidth; vh = innerHeight; small = vw < 820; for (const s of scenes) { s.top = s.at.getBoundingClientRect().top + scrollY; s.pre = -1; s.h = s.el.offsetHeight; s.len = s.free ? s.h + vh : Math.max(1, s.h - vh); s.last = -1; } };
+
+  const gem = (k = 'hq') => ({ x: 0, y: 0, w: 0, f: 0, s: 0, g: 1, rx: 0, ry: 0, rz: 0, a: TINT[k][0], b: TINT[k][1] });
+  const slotR = {}, slot = (id) => { const e = slotR[id] ||= $(id), r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
+  const poses = []; // [section, marge en écrans, pose] : dessinées seulement quand la section est à l'écran
+
+  /* ---------- 1. Ouverture ---------- */
+  const lx = $('lx'), hero = { rx: 0, ry: 0, tx: 0, ty: 0 }, t0 = performance.now(), X0 = { x: 0, y: 0, w: 0, f: 0 };
+  addEventListener('pointermove', (e) => { hero.tx = (e.clientX / vw - .5) * 2; hero.ty = (e.clientY / vh - .5) * 2; }, { passive: true });
+  const letters = ['.lo', '.ln', '.ly'].map((s) => document.querySelector(s));
+  let heroP = 0;
+  scene($('top'), (p) => {
+    if (rm) return; heroP = p; cls($('hint'), 'gone', p > .01); const k = io(seg(p, .05, .75)), o = 1 - seg(p, .06, .34);
+    letters.forEach((l, i) => { if (!l || (l._o === undefined && p <= .002)) return; l.style.animation = 'none'; const f = inn(seg(p, .02 + i * .02, .5)); put(l, `translate3d(${([-.42, -.2, .02][i] * vw * f).toFixed(1)}px,${([.1, -.34, -.3][i] * vh * f).toFixed(1)}px,0) rotate(${([-16, -7, 12][i] * f).toFixed(1)}deg) scale(${(1 + 1.9 * f).toFixed(3)})`); fade(l, 1 - seg(p, .16, .4)); });
+    for (const e of $$('#heroIn > .h1, #heroIn > .lead, #heroIn > .ctas, #heroIn > .caption, #heroIn > .ember-label')) if (e._o !== undefined || p > .002) { e.style.animation = 'none'; fade(e, o); put(e, `translate3d(0,${(-40 * (1 - o)).toFixed(1)}px,0)`); }
+    const orb = $('orbit'); if (orb && (orb._o !== undefined || p > .002)) { orb.style.animation = 'none'; fade(orb, 1 - seg(p, .25, .7)); put(orb, `scale(${(1 + k * 1.1).toFixed(3)})`); }
+  });
+  const poseHero = (now) => {
+    const r = lx.getBoundingClientRect(), t = (now - t0) / 1000, a = out(seg(t, .4, 1.6)), z = inn(seg(heroP, .08, .95)), k = io(seg(heroP, .04, .7));
+    X0.x = lerp(r.left + r.width / 2, vw / 2, k); X0.y = lerp(r.top + r.height / 2, vh / 2, k); X0.w = lerp(r.width, Math.max(vw, vh) * 3.4, z);
+    X0.s = (1 - a) * 2.6 + inn(seg(heroP, .3, .95)) * 1.25; X0.rx = (1 - a) * -.9 + hero.ry * .32 * (1 - k); X0.ry = (1 - a) * 1.7 + hero.rx * .5 * (1 - k) + k * Math.PI; X0.rz = 0;
+    X0.g = seg(t, 1.1, 1.35) * (1 + 1.6 * (1 - seg(t, 1.35, 2.4))) + k * .9; X0.f = seg(t, .35, .8) * (1 - seg(heroP, .74, .97)); X0.a = TINT.hq[0]; X0.b = TINT.hq[1];
+    return X0;
   };
-  if (isWin && main && alt) {
-    main.href = LINKS.win; $('dlMainText').textContent = 'Télécharger pour Windows';
-    alt.href = LINKS.mac; $('dlAltText').textContent = 'Télécharger pour Mac';
-    capBase = 'Pour Windows 10 et 11, Intel ou AMD'; paintCaption();
-    navigator.userAgentData?.getHighEntropyValues?.(['architecture']).then((v) => {
-      if (v.architecture === 'arm') { main.href = LINKS.winArm; capBase = 'Pour Windows 11 sur processeur ARM'; paintCaption(); }
-    }).catch(() => {});
-  } else if (/iPhone|iPad|Android/i.test(ua) && cap) {
-    capBase = 'ONYX Ember s’installe sur un Mac ou un PC'; paintCaption();
-  }
 
-  /* ---- Version, taille et nouveautés, lues sur GitHub (les textes fixes restent si c'est indisponible) ---- */
-  const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
-  (async () => {
-    try { rel = JSON.parse(sessionStorage.getItem('onyx-rel') || 'null'); } catch { rel = null; }
-    if (!rel) {
-      try {
-        const r = await fetch('https://api.github.com/repos/XTSR210/ONYX_RELEASES/releases/latest');
-        if (!r.ok) return;
-        const x = await r.json();
-        rel = { v: String(x.tag_name || '').replace(/^v/, ''), d: x.published_at, body: x.body || '', size: Object.fromEntries((x.assets || []).map((a) => [a.name, a.size])) };
-        try { sessionStorage.setItem('onyx-rel', JSON.stringify(rel)); } catch {}
-      } catch { rel = null; return; }
-    }
-    if (!rel.v) { rel = null; return; }
-    paintCaption();
-    const date = new Date(rel.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-    const c2 = $('dlCaption2'), sm = rel.size[fileOf(LINKS.mac)], sw = rel.size[fileOf(LINKS.win)];
-    if (c2) c2.textContent = `Version ${rel.v} du ${date}` + (sm ? ` · Mac ${mo(sm)}` : '') + (sw ? ` · Windows ${mo(sw)}` : '') + ' · Gratuit';
-    const items = rel.body.split('\n').filter((l) => /^\s*[-*] /.test(l)).slice(0, 5)
-      .map((l) => '<li>' + esc(l.replace(/^\s*[-*] /, '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</li>');
-    if (items.length && $('news')) { $('newsVer').textContent = rel.v; $('newsList').innerHTML = items.join(''); $('news').hidden = false; }
-  })();
-
-  /* ---- Après le clic sur Télécharger : comment ouvrir l'app la première fois ---- */
-  const help = $('help');
-  if (help && help.showModal) {
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href*="/releases/latest/download/"]');
-      if (!a) return;
-      const win = /\.exe$/i.test(a.href);
-      $('helpMac').hidden = win; $('helpWin').hidden = !win; $('helpRetry').href = a.href;
-      setTimeout(() => { if (!help.open) help.showModal(); }, 400);
+  /* ---------- 2. L'IA écrit ---------- */
+  const HTML = `<!doctype html>
+<html lang="fr">
+<head>
+  <title>Atelier Nour, coiffure à Nantes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>Atelier Nour
+    <nav>Prestations, Équipe, Rendez-vous</nav>
+  </header>
+  <section class="accueil">
+    <h1>Des cheveux qui te ressemblent.</h1>
+    <img src="meches.svg" alt="Mèches">
+    <p>Salon de coiffure à Nantes…</p>
+    <a class="bouton" href="#rdv">Prendre rendez-vous</a>
+  </section>
+  <section class="prestations">
+    <article>Coupe <b>45 €</b></article>
+    <article>Couleur <b>85 €</b></article>
+    <article>Soin <b>35 €</b></article>
+  </section>
+  <form id="rdv"><h2>Ton rendez-vous</h2>
+    <input name="prenom" required>
+    <input name="jour" type="date">
+    <button class="bouton">Envoyer</button>
+  </form>
+  <script src="rdv.js"></script>
+</body>
+</html>`;
+  const CSS = `:root { --vert: #0f3d36; --corail: #ff7f5c; }
+body { font-family: Avenir, sans-serif; }
+body { background: #dfeae5; color: #0f3d36; }
+header { display: flex; padding: 18px 26px; }
+.accueil { display: grid; min-height: 280px; }
+h1 { font-size: 44px; line-height: 1; }
+.bouton { background: #ff7f5c; border-radius: 99px; }
+.prestations { display: grid; gap: 12px; }
+article { background: #ffffff; padding: 18px; }
+form { background: #0f3d36; color: #ffffff; }
+@media (max-width: 600px) {
+  h1 { font-size: 30px; }
+}`;
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const hlH = (l) => esc(l).replace(/"([^"]*)"/g, '<i class=s>"$1"</i>').replace(/(&lt;\/?!?)([a-z0-9]+)/g, '$1<i class=t>$2</i>');
+  const hlC = (l) => esc(l).replace(/^(\s*)([^{}]+)\{/, '$1<i class=t>$2</i>{').replace(/([a-z-]+):(?= )/g, '<i class=a>$1</i>:').replace(/#[0-9a-f]{6}/g, '<i class=h style=--h:$&>$&</i>');
+  const coder = (pre, src, hl) => {
+    const L = src.split('\n'), total = src.length; pre.innerHTML = '<div>' + L.map((l) => `<span>${hl(l) || ' '}</span>`).join('') + '</div>';
+    const box = pre.firstChild, S = [...box.children]; let at = -2, cut = -1, ch = 250; const read = () => { ch = parseFloat(getComputedStyle(pre).getPropertyValue('--ch')) || 250; at = -2; }; read(); addEventListener('resize', read, { passive: true });
+    return (k) => {
+      let c = k * total, i = 0; while (i < L.length && c >= L[i].length + 1) { c -= L[i].length + 1; i++; }
+      if (i !== at) { S.forEach((s, n) => { s.className = n < i ? 'on' : n === i && k > 0 ? 'on now' : ''; s.style.clipPath = ''; }); at = i; const h = S[0].offsetHeight || 18, v = Math.max(0, (Math.min(i, L.length - 1) + 1) * h - ch + 24); box.style.transform = `translate3d(0,${-v}px,0)`; }
+      const w = i < L.length ? Math.round(c / Math.max(1, L[i].length) * 100) : 100; if (w !== cut && S[i]) { S[i].style.clipPath = `inset(-2px ${100 - w}% -2px 0)`; cut = w; }
+      return i;
+    };
+  };
+  const typer = (el, txt) => { let n = -1; return (k) => { const m = Math.round(k * txt.length); if (m !== n) { n = m; el.textContent = txt.slice(0, m); cls(el, 'typing', k > 0 && k < 1); } }; };
+  const live = $('direct');
+  if (live) {
+    const app = $('app'), pv = $('pv'), pvIn = $('pvIn'), flow = $('flow'), caps = $$('.cap', live), phone = $('phone'), cur = $('cursor');
+    const me = typer($('me'), 'Crée un site pour Atelier Nour, un salon de coiffure à Nantes : les prix et la prise de rendez-vous.');
+    const th = typer($('thinkT'), 'Un salon de quartier, chaleureux. Il faut les prix visibles tout de suite et un rendez-vous en deux champs. J’écris la page, puis le style, et j’essaie le formulaire.');
+    const say = typer($('say'), 'Ton site est prêt. J’ai envoyé une demande de rendez-vous sur ordinateur et sur téléphone : elle est bien confirmée. Les prix sont des exemples, donne-moi les tiens.');
+    const h = coder($('codeH'), HTML, hlH), cs = coder($('codeC'), CSS, hlC), nm = typer($('pName'), 'Camille'), dy = typer($('pDay'), 'Jeudi, 14 h');
+    const byLine = $$('[data-l]', pv).map((e) => [Number(e.dataset.l), e]);
+    const phIn = $('phIn'); phIn.innerHTML = ''; phIn.className = 'ph-in s1 s2 s3 s4 s5 s6 s7 s8 s9'; const clone = pvIn.cloneNode(true); clone.removeAttribute('id'); $$('[id]', clone).forEach((e) => { if (e.id === 'pName') e.textContent = 'Camille'; if (e.id === 'pDay') e.textContent = 'Jeudi, 14 h'; if (e.id === 'pOk') e.classList.add('on'); e.removeAttribute('id'); }); phIn.appendChild(clone); $$('[data-l]', clone).forEach((e) => e.classList.add('on'));
+    const T = { ask: [.05, .13], think: [.15, .25], html: [.27, .49], css: [.51, .68], test: [.70, .87], done: [.89, .97] }, marks = [0, .14, .26, .50, .69, .88, 1.01];
+    let flowH = -1, fit = 1, capAt = -1;
+    const size = () => { const st = $('stage'); fit = small ? 1 : Math.min(1.12, (st.clientWidth - 48) / 1180, (st.clientHeight - 24) / 660); st.style.setProperty('--k', fit.toFixed(4)); };
+    addEventListener('resize', size, { passive: true }); size(); setTimeout(size, 400);
+    const spot = (el) => { const a = el.getBoundingClientRect(), b = pv.getBoundingClientRect(), z = b.width / pv.offsetWidth || 1; return [(a.left - b.left + a.width * .55) / z, (a.top - b.top + a.height * .6) / z]; };
+    scene(live, (p, pre) => {
+      const e = out(seg(pre, .3, 1)); put(app, small ? '' : `translate(-50%,-50%) perspective(1600px) rotateX(${((1 - e) * 34).toFixed(2)}deg) scale(${((.74 + .26 * e) * fit).toFixed(4)})`); fade(app, seg(pre, .3, .62));
+      let ci = 0; while (ci < caps.length - 1 && p >= marks[ci + 1]) ci++; if (ci !== capAt) { caps.forEach((c, i) => { c.classList.toggle('on', i === ci); c.classList.toggle('past', i < ci); }); capAt = ci; }
+      me(seg(p, ...T.ask)); cls($('me'), 'on', p > T.ask[0]);
+      th(seg(p, ...T.think)); cls($('think'), 'on', p > T.think[0] - .005); cls($('think'), 'end', p > T.think[1]);
+      const hk = seg(p, ...T.html), ck = seg(p, ...T.css), hl = h(hk), cl = cs(ck), H = HTML.split('\n').length, C = CSS.split('\n').length;
+      cls(pv, 'raw', hk > 0); cls($('rowH'), 'on', p > T.html[0] - .008); cls($('codeH'), 'on', p > T.html[0] - .004 && p < T.css[0]); cls($('rowH'), 'ok', hk >= 1); $('nH').textContent = `${Math.min(hl + 1, H)} lignes`;
+      cls($('rowC'), 'on', p > T.css[0] - .008); cls($('codeC'), 'on', p > T.css[0] - .004 && p < T.test[0]); cls($('rowC'), 'ok', ck >= 1); $('nC').textContent = `${Math.min(cl + 1, C)} lignes`;
+      for (const [l, el] of byLine) cls(el, 'on', hk >= 1 || (hk > 0 && hl > l - 1));
+      for (let i = 1; i <= 9; i++) cls(pv, 's' + i, ck >= 1 || (ck > 0 && cl > i));
+      const busy = (hk > 0 && hk < 1) || (ck > 0 && ck < 1) || (seg(p, ...T.think) > 0 && seg(p, ...T.think) < 1); $('tok').textContent = busy ? 48 + Math.round(9 * Math.abs(Math.sin(p * 90))) : 0; cls(app, 'busy', busy);
+      // Essai : le curseur va au bouton, descend au formulaire, écrit, envoie.
+      const q = seg(p, ...T.test), max = Math.max(0, pvIn.offsetHeight - pv.clientHeight);
+      const yy = hk < 1 ? max * .55 * seg(hk, .6, 1) : ck < 1 ? max * .55 * (1 - seg(ck, 0, .3)) + max * io(seg(ck, .62, .95)) : max * (1 - io(seg(q, .0, .1))) * (q < .25 ? 1 : 0) + max * io(seg(q, .3, .42)) * (q >= .25 ? 1 : 0);
+      put(pvIn, `translate3d(0,${(-yy).toFixed(1)}px,0)`);
+      cls($('rowT'), 'on', p > T.test[0] - .006); cls($('rowT'), 'ok', q >= 1); $$('#checks li').forEach((l, i) => cls(l, 'on', q > [.26, .84, .98][i])); cls($('checks'), 'on', q > .2);
+      nm(seg(q, .5, .62)); dy(seg(q, .64, .72)); cls($('pOk'), 'on', q > .82); cls($('pBtn'), 'hit', q > .2 && q < .27); cls($('pSend'), 'hit', q > .78 && q < .83);
+      if (q > 0 && q < 1.01 && p < .93) { const A = spot($('pBtn')), B = spot($('pName').parentNode), D = spot($('pSend')), start = [pv.clientWidth * .92, pv.clientHeight * .95]; let a = start, b = A, k = io(seg(q, .1, .2)); if (q > .42) { a = A; b = B; k = io(seg(q, .42, .5)); } if (q > .7) { a = B; b = D; k = io(seg(q, .72, .78)); } if (q > .2 && q <= .42) { a = b = [A[0], Math.max(40, A[1])]; } put(cur, `translate3d(${lerp(a[0], b[0], k).toFixed(1)}px,${lerp(a[1], b[1], k).toFixed(1)}px,0)`); fade(cur, seg(q, .04, .1) * (1 - seg(p, .87, .885))); } else fade(cur, 0);
+      const f = out(seg(p, .865, .94)); fade(phone, seg(p, .865, .9)); put(phone, `translate3d(${((1 - f) * 220).toFixed(1)}px,${((1 - f) * 60).toFixed(1)}px,0) rotate(${((1 - f) * 14 + (small ? 0 : 3)).toFixed(2)}deg)`);
+      say(seg(p, ...T.done)); cls($('say'), 'on', p > T.done[0]);
+      const fh = Math.max(0, flow.offsetHeight - flow.parentNode.clientHeight + 26); if (fh !== flowH) { flowH = fh; flow.style.transform = `translate3d(0,${-fh}px,0)`; }
     });
-    $('helpClose').addEventListener('click', () => help.close());
-    help.addEventListener('click', (e) => { if (e.target === help) help.close(); });
   }
 
-  /* ---- Logos des apps connectées (Simple Icons, CC0) ---- */
-  const L = window.ONYX_LOGOS || {};
-  const NAMES = { figma: 'Figma', notion: 'Notion', stripe: 'Stripe', blender: 'Blender', linear: 'Linear', asana: 'Asana', airtable: 'Airtable', shopify: 'Shopify', hubspot: 'HubSpot', zapier: 'Zapier', vercel: 'Vercel', netlify: 'Netlify', cloudflare: 'Cloudflare', supabase: 'Supabase', webflow: 'Webflow', framer: 'Framer', miro: 'Miro', todoist: 'Todoist', paypal: 'PayPal', chrome: 'Chrome', huggingface: 'Hugging Face', sentry: 'Sentry' };
-  const svg = (d, fill, label) => `<svg viewBox="0 0 24 24"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}><path${fill ? ` fill="${fill}"` : ''} d="${d}"/></svg>`;
-  const wall = $('logos');
-  if (wall) for (const [k, v] of Object.entries(L)) {
-    const s = document.createElement('span');
-    s.style.setProperty('--c', '#' + v.hex);
-    s.title = NAMES[k] || k;
-    s.innerHTML = svg(v.d, '', NAMES[k] || k);
-    wall.appendChild(s);
+  /* ---------- 3. La vidéo s'ouvre à travers le X ---------- */
+  const xClip = (t) => { const a = t.toFixed(2), b = (50 - t).toFixed(2), c = (100 - t).toFixed(2), d = (50 + t).toFixed(2); return `polygon(0 0,${a}% 0,50% ${b}%,${c}% 0,100% 0,100% ${a}%,${d}% 50%,100% ${c}%,100% 100%,${c}% 100%,50% ${d}%,${a}% 100%,0 100%,0 ${c}%,${b}% 50%,0 ${a}%)`; };
+  const vid = $('demoVideo'); let filmP = 0, filmPre = 0;
+  if ($('film')) {
+    const T = $('filmT'), W1 = T.firstElementChild, W2 = T.lastElementChild, box = $('screen'), rims = $$('.rim', box), G = gem(); let was = -1, playing = false;
+    scene($('film'), (p, pre) => {
+      filmP = p; filmPre = pre; if (rm) return; if (pre > 0 && vid.preload !== 'auto') vid.preload = 'auto';
+      const k = inn(seg(p, .1, .32)), e = out(seg(pre, .3, 1)), dx = small ? 30 : 58; put(W1, `translate3d(${(-(1 - e) * 26 - k * dx).toFixed(2)}vw,0,0)`); put(W2, `translate3d(${((1 - e) * 26 + k * dx).toFixed(2)}vw,0,0)`); fade(T, seg(pre, .3, .75) * (1 - seg(p, .2, .31)));
+      const t = p < .2 ? 0 : .3 + 1.8 * out(seg(p, .2, .32)) + 47.9 * io(seg(p, .3, .64)), z = io(seg(p, .2, .64)); if (t !== was) { was = t; vid.style.clipPath = t >= 50 ? 'none' : xClip(t); for (const r of rims) r.style.clipPath = xClip(Math.min(50, t + .8)); }
+      put(box, `perspective(1600px) rotateX(${((1 - z) * 26).toFixed(2)}deg) rotateZ(${((1 - z) * -7).toFixed(2)}deg) scale(${(.6 + .4 * z).toFixed(4)})`); fade(box, seg(p, .2, .235)); fade($('filmSub'), seg(p, .64, .72));
+      const on = p > .3 && p < 1; if (on !== playing) { playing = on; if (on) { vid.play().catch(() => { vid.controls = true; }); } else vid.pause(); }
+    }, { mood: [-.55, 1.2] });
+    poses.push([$('film'), .9, (now) => { const [x, y, w] = slot('s-f'), k = io(seg(filmP, .08, .27)); return [Object.assign(G, { x: lerp(x, vw / 2, k), y: lerp(y, slot('screen')[1], k), w: lerp(w, Math.min(vh * .95, vw * 1.1), k), f: seg(filmPre, .3, .8) * (1 - seg(filmP, .22, .3)), g: 1 + k * 2, ry: (1 - k) * (Math.sin(now / 1500) * .5 + hero.rx * .4 + (1 - out(seg(filmPre, .3, 1))) * 3), rx: (1 - k) * Math.cos(now / 1900) * .2 + k * -.45, rz: k * .12 })]; }]);
   }
-  const sync = () => (document.timeline && document.timeline.currentTime ? -document.timeline.currentTime / 1000 : 0);
-  document.querySelectorAll('.tile.logo').forEach((t) => {
-    const v = L[t.dataset.logo];
-    if (!v) { t.remove(); return; }
-    t.innerHTML = svg(v.d, '#' + v.hex);
-    const el = t.firstElementChild;
-    if (el) el.style.animationDelay = sync() + 's'; // garde le logo droit, en phase avec l'anneau
+
+  /* ---------- 4. Ce qu'elle crée ---------- */
+  const ring = $('ring3');
+  if (ring) {
+    const M = [...ring.children], T = $$('#makesT li'), n = M.length; let on = -1;
+    scene($('creations'), (p, pre) => {
+      if (rm) return; const k = c01((p - .06) / .88) * (n - 1), i0 = Math.round(k), snap = i0 + Math.sign(k - i0) * Math.pow(Math.abs(k - i0) * 2, 3) / 2, W = small ? 230 : 300, z = small ? Math.min(1.12, vh * .42 / 300) : Math.max(.7, Math.min(1.5, vh * .5 / 372)), rise = out(seg(pre, .25, 1));
+      // Éventail : la carte active fait face, les autres s'ouvrent de chaque côté.
+      put(ring, `translate3d(0,${((1 - rise) * vh * .3).toFixed(1)}px,0) rotateX(${((1 - rise) * -38).toFixed(2)}deg) scale(${z.toFixed(3)})`);
+      M.forEach((m, i) => { const d = i - snap, a = Math.min(1, Math.abs(d)), s = Math.sign(d); put(m, `translate(-50%,-50%) translate3d(${(d * W * .5 + s * a * W * .5).toFixed(1)}px,0,${(-a * W * .62 - Math.max(0, Math.abs(d) - 1) * W * .3).toFixed(1)}px) rotateY(${(-s * a * 48).toFixed(2)}deg)`); m.style.setProperty('--d', Math.min(1, Math.abs(d) / 2.6).toFixed(3)); m.style.zIndex = 20 - Math.round(Math.abs(d) * 2); cls(m, 'on', i === i0); });
+      if (i0 !== on) { on = i0; T.forEach((t, i) => { cls(t, 'on', i === i0); cls(t, 'past', i < i0); }); }
+    });
+  }
+
+  /* ---------- 5. Outils : les mots traversent l'écran, puis les panneaux se lèvent et s'empilent ---------- */
+  const kin = $('kin');
+  if (kin) scene(kin, (p) => { if (rm) return; [...kin.children].forEach((l, i) => { const q = seg(p, .02 + i * .06, .74 + i * .07), d = i % 2 ? -1 : 1; put(l.firstElementChild, `translate3d(${(d * (44 - 74 * q)).toFixed(2)}vw,0,0)`); l.style.setProperty('--f', (seg(q, .3, .72) * 104).toFixed(1) + '%'); }); }, { free: true, mood: [1.25, 1.1] });
+  const panels = $$('.panel');
+  panels.forEach((el, i) => {
+    const next = panels[i + 1]; let up = 0, back = 0; if (rm) return;
+    const draw = () => { put(el, up >= 1 && !back ? '' : `perspective(1700px) rotateX(${((1 - up) * 30).toFixed(2)}deg) scale(${(.9 + .1 * up - .07 * back).toFixed(4)})`); el.style.setProperty('--veil', (back * .74).toFixed(3)); };
+    scene(el, (p) => { if (small) return; up = out(seg(p, .02, .46)); draw(); }, { free: true, mood: [1.25 - i * .32, 1 + i * .06] }); if (next) scene(next, (p) => { if (small) return; back = seg(p, 0, .5); draw(); }, { free: true });
   });
 
-  /* ---- Braises qui montent ---- */
-  const cv = $('embers');
-  if (cv && !rm) {
-    const ctx = cv.getContext('2d');
-    const COLORS = ['255,77,46', '255,120,60', '255,154,82', '255,205,160', '255,255,255'];
-    let W = 0, H = 0, run = false, raf = 0, started = false;
-    const P = [];
-    const n = () => (innerWidth < 700 ? 34 : 72);
-    const size = () => {
-      const dpr = Math.min(2, devicePixelRatio || 1);
-      W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    const spawn = (p, first) => {
-      p.x = Math.random() * W;
-      p.y = first ? H * (0.3 + Math.random() * 0.7) : H + 8;
-      p.r = 0.6 + Math.random() * 1.9;
-      p.vy = 0.22 + Math.random() * 0.75;
-      p.vx = (Math.random() - 0.5) * 0.22;
-      p.age = first ? Math.random() * 200 : 0;
-      p.life = 280 + Math.random() * 340;
-      p.ph = Math.random() * 6.283;
-      p.c = COLORS[Math.random() < 0.12 ? 4 : Math.floor(Math.random() * 4)];
-      return p;
-    };
-    const frame = () => {
-      ctx.clearRect(0, 0, W, H);
-      ctx.globalCompositeOperation = 'lighter';
-      for (const p of P) {
-        p.age++;
-        p.y -= p.vy;
-        p.x += p.vx + Math.sin(p.age / 38 + p.ph) * 0.28;
-        const t = p.age / p.life;
-        if (t >= 1 || p.y < -12) { spawn(p, false); continue; }
-        const a = (t < 0.14 ? t / 0.14 : 1 - (t - 0.14) / 0.86) * 0.9;
-        ctx.fillStyle = `rgba(${p.c},${(a * 0.16).toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.4, 0, 6.283); ctx.fill();
-        ctx.fillStyle = `rgba(${p.c},${a.toFixed(3)})`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
-      }
-      raf = requestAnimationFrame(frame);
-    };
-    const play = () => { if (!run && started && !document.hidden) { run = true; raf = requestAnimationFrame(frame); } };
-    const stop = () => { run = false; cancelAnimationFrame(raf); };
-    size();
-    for (let i = 0; i < n(); i++) P.push(spawn({}, true));
-    addEventListener('resize', () => { size(); }, { passive: true });
-    new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop())).observe(cv);
-    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
-    setTimeout(() => { started = true; play(); }, 1050); // s'allument avec la lueur
+  /* ---------- 6. IA locale ---------- */
+  if ($('locale')) {
+    const TX = 'Voici le résumé de ton contrat. Il dure un an et se renouvelle tout seul, sauf si tu préviens deux mois avant la fin. Le prix peut augmenter une fois par an, de 3 % au plus. Le point à surveiller : les frais de résiliation, article 9.', ty = typer($('ltxt'), TX), arcs = $$('#wifi path:not(.cut)'), G = gem(); let P = 0, lit = false;
+    poses.push([$('locale'), 0, (now) => { const [x, y, w] = slot('s-l'), k = out(seg(P, .46, .6)); return [Object.assign(G, { x, y, w: w * (.35 + .65 * k), f: seg(P, .46, .5), g: 1.1 + 3 * (1 - seg(P, .47, .66)), s: (1 - k) * .9, ry: (1 - k) * 4 + Math.sin(now / 1300) * .4 + hero.rx * .3, rx: Math.cos(now / 1700) * .16 })]; }]);
+    scene($('locale'), (p) => {
+      P = p; if (!rm) { fade($('wifi').firstElementChild, 1 - seg(p, .42, .46)); if (p > .47 !== lit) { lit = !lit; if (lit && ST) { const [x, y] = slot('s-l'); ST.ripple(x, y); } } }
+      const o = seg(p, .12, .34); arcs.forEach((a, i) => { a.style.opacity = 1 - c01(o * 3 - i) * .88; }); $('wifi').style.setProperty('--cut', seg(p, .3, .4).toFixed(3)); cls($('wifi'), 'off', p > .36);
+      if (!rm) { const a = $('cutA'), b = $('cutB'); fade(a, seg(p, 0, .06) * (1 - seg(p, .4, .46))); put(a, `translate3d(0,${(40 * (1 - out(seg(p, 0, .08))) - 60 * inn(seg(p, .4, .47))).toFixed(1)}px,0)`); fade(b, seg(p, .46, .53)); put(b, `translate3d(0,${(60 * (1 - out(seg(p, .46, .55)))).toFixed(1)}px,0) scale(${(.94 + .06 * out(seg(p, .46, .55))).toFixed(3)})`); fade($('localSub'), seg(p, .84, .92)); }
+      const k = seg(p, .06, .86); ty(k); $('ltok').textContent = k > 0 && k < 1 ? 52 + Math.round(6 * Math.abs(Math.sin(p * 70))) : k >= 1 ? 57 : 0;
+      if (ST) ST.want = p > .34 && p < .46 ? .4 : 1;
+    }, { mood: [.1, .75] });
   }
 
-  /* ---- Règle de défilement, sommaire et titres ---- */
-  const mark = $('rulerMark'), ruler = $('ruler');
-  let ticking = false;
-  const onScroll = () => {
-    ticking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const p = max > 0 ? Math.min(1, scrollY / max) : 0;
-    if (mark && ruler) mark.style.transform = `translate3d(0,${(p * (ruler.clientHeight - 2)).toFixed(1)}px,0)`;
+  /* ---------- 7. Intégrations ---------- */
+  const wall = $('wall'); let tiles = [], words = [['', []], ['factures', ['ventes']], ['design', ['design']], ['site et code', ['code']], ['planning', ['reunions', 'projets']]];
+  const loadApps = () => { if (loadApps.done) return; loadApps.done = 1; const s = document.createElement('script'); s.src = 'assets/apps.js?v=3'; s.onload = buildWall; document.head.appendChild(s); };
+  // Un logo trop sombre pour la pierre passe en clair.
+  const tone = (h) => { if (!h) return 'eeeaf7'; const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return .3 * r + .59 * g + .11 * b < .27 ? 'eeeaf7' : h; };
+  const icon = (a) => a[4] ? `<img src="${a[4]}" alt="" width="28" height="28" loading="lazy">` : `<svg viewBox="0 0 24 24"><path d="${a[3]}"/></svg>`;
+  const buildWall = () => {
+    const A = window.ONYX_APPS || [], list = small ? A.filter((_, i) => i % 2 === 0) : A; 
+    const order = list.map((a, i) => [((i * 53) % list.length), a]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    wall.innerHTML = order.map((a) => `<i style="--c:#${tone(a[2])}" data-c="${a[1]}">${icon(a)}</i>`).join('');
+    tiles = [...wall.children].map((el, i) => { const s = Math.sin(i * 12.9898) * 43758.5453, r = s - Math.floor(s), s2 = Math.sin(i * 78.233) * 12543.123, r2 = s2 - Math.floor(s2); return { el, x: (r - .5) * 2.4, y: (r2 - .5) * 2.2, z: -900 - r * 2200, a: (r2 - .5) * 240, d: r * .55, c: el.dataset.c }; });
+    if ($('planA')) { const m = A.filter((a) => a[1] !== 'local'), row = (n) => { const l = m.slice(n * 15, n * 15 + 15); return `<div><span>${[...l, ...l].map((a) => `<i style="--c:#${tone(a[2])}">${icon(a)}<em>${a[0]}</em></i>`).join('')}</span></div>`; }; $('planA').innerHTML = [0, 1, 2, 3].map(row).join(''); $('planB').innerHTML = [4, 5, 6, 7].map(row).join(''); }
+    measure(); kick();
   };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  onScroll();
-
-  const links = [...document.querySelectorAll('.index a')];
-  const spy = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.dataset.sec === e.target.id));
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  const seen = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); }
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.sec').forEach((s) => { spy.observe(s); seen.observe(s); });
-  const hero = $('top');
-  if (hero) new IntersectionObserver(([e]) => { if (e.isIntersecting) links.forEach((a) => a.classList.remove('on')); }, { threshold: 0.6 }).observe(hero);
-
-  /* ---- Vidéo de démonstration : elle ne se charge et ne joue que lorsqu'elle est visible ---- */
-  const vid = $('demoVideo');
-  if (vid) {
-    if (rm) { vid.controls = true; vid.preload = 'metadata'; }
-    else new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { vid.preload = 'auto'; vid.play().catch(() => { vid.controls = true; }); } else vid.pause();
-    }, { threshold: 0.3 }).observe(vid);
+  if (wall) {
+    const ft = $('findT'); let wi = -1, wk = -1;
+    scene($('integrations'), (p, pre) => {
+      const g = seg(p + (pre - 1) * .2, -.12, .36);
+      for (const t of tiles) { const k = rm ? 1 : out(c01(g * 1.55 - t.d)); put(t.el, k >= 1 ? '' : `translate3d(${(t.x * vw * .6 * (1 - k)).toFixed(0)}px,${(t.y * vh * .6 * (1 - k)).toFixed(0)}px,${(t.z * (1 - k)).toFixed(0)}px) rotate(${(t.a * (1 - k)).toFixed(0)}deg)`); const o = Math.round(seg(k, .05, .6) * 20) / 20; if (t.o !== o) { t.o = o; t.el.style.opacity = o; } }
+      put(wall, rm ? '' : `rotateX(${(26 - 16 * g + 6 * seg(p, .42, 1)).toFixed(2)}deg) rotateZ(${(-7 + 7 * g).toFixed(2)}deg) translateY(${(-40 * seg(p, .42, 1)).toFixed(1)}px)`);
+      const s = seg(p, .46, .84), i = s <= 0 || s >= 1 ? 0 : 1 + Math.min(3, Math.floor(s * 4)), k = i ? (s * 4) % 1 : 0, w = words[i][0], n = Math.round(c01(k * 2.4) * w.length); if (i !== wi || n !== wk) { wi = i; wk = n; ft.textContent = w.slice(0, n); const lit = i && n >= w.length; wall.classList.toggle('pick', Boolean(lit)); for (const t of tiles) t.el.classList.toggle('hot', Boolean(lit) && words[i][1].includes(t.c)); }
+      $$('#own li').forEach((l, n) => cls(l, 'on', rm || p > .85 + n * .035));
+    });
   }
+
+  /* ---------- 8. ONYX BUSINESS ---------- */
+  const biz = $('business'), KEYS = ['team', 'core', 'pilot', 'hq'], GEM = KEYS.map((k, i) => ({ x: 0, y: 0, w: 0, f: 0, s: 0, g: 1, rx: 0, ry: 0, rz: 0, i, a: TINT[k][0], b: TINT[k][1] }));
+  let bizP = -1, bizPre = 0, bizOn = false; const F0 = .215, FL = .152;
+  if (biz) {
+    const spark = $('spark'); spark.innerHTML = Array.from({ length: 34 }, (_, i) => `<i style="--h:${Math.round(18 + 78 * Math.abs(Math.sin(i * .62) * Math.cos(i * .23)))}%;--n:${i}"></i>`).join('');
+    const apps = $$('.bz-app'); $$('.beat i').forEach((e, i) => e.style.setProperty('--n', i));
+    scene(biz, (p, pre) => {
+      bizP = p; bizPre = seg(pre, .3, .8); if (rm) return;
+      const op = $('bzOpen'), k = seg(p, .085, .13); fade(op, seg(pre, .45, .95) * (1 - k)); put(op, `scale(${(1 + .25 * inn(k)).toFixed(3)})`); op.style.setProperty('--sp', (1 - out(seg(pre, .35, 1))).toFixed(3));
+      fade($('bzRow'), seg(p, .13, .165) * (1 - seg(p, .195, .22))); fade($('bzMini'), seg(p, .225, .25) * (1 - seg(p, .815, .835)));
+      apps.forEach((a, i) => { const s = F0 + i * FL, q = seg(p, s + .012, s + .055), z = seg(p, s + FL - .022, s + FL + .004); fade(a, q * (1 - z)); const t = a.firstElementChild, u = a.lastElementChild; put(t, `translate3d(${(-70 * (1 - out(q)) - 50 * inn(z)).toFixed(1)}px,0,0)`); put(u, `perspective(1200px) translate3d(${(120 * (1 - out(q)) + 70 * inn(z)).toFixed(1)}px,${(40 * (1 - out(q))).toFixed(1)}px,0) rotateY(${(-26 * (1 - out(q)) - 8).toFixed(2)}deg) rotateX(4deg)`); cls(a, 'on', q > .6 && z < .9); cls(a, 'near', q > 0 && z < 1); });
+      const m = $('bzMap'), mk = seg(p, .835, .87); fade(m, mk); m.style.setProperty('--l', out(seg(p, .87, .95)).toFixed(3)); cls(m, 'on', p > .945);
+    });
+  }
+  const poseBiz = (now) => {
+    const p = bizP, t = now / 1000, foc = c01((p - F0) / (FL * 4)) * 4, fi = Math.min(3, Math.floor(foc));
+    GEM.forEach((g, i) => {
+      // Étapes : ensemble au centre, en ligne, chacune en grand à son tour, puis à sa place dans le schéma.
+      const st = [[0, 's-c', 1], [.085, 's-c', 1], [.165, 's-r' + i, 1], [.198, 's-r' + i, 1]];
+      for (let j = 0; j < 4; j++) { const s = F0 + j * FL, id = i === j ? 'big' + j : 's-m' + i; st.push([s + .03, id, i === j ? 2 : .55], [s + FL - .018, id, i === j ? 2 : .55]); }
+      st.push([.865, 's-t' + i, 1], [1.01, 's-t' + i, 1]);
+      let n = 0; while (n < st.length - 2 && p >= st[n + 1][0]) n++; const A = st[n], B = st[n + 1], k = io(seg(p, A[0], B[0]));
+      const at = (id) => id.startsWith('big') ? (small ? [vw * .5, vh * .235, Math.min(vw * .42, vh * .2)] : [vw * .705, vh * .36, Math.min(vw * .23, vh * .42)]) : slot(id), a = at(A[1]), b = at(B[1]);
+      g.x = lerp(a[0], b[0], k); g.y = lerp(a[1], b[1], k); g.w = lerp(a[2], b[2], k); g.g = lerp(A[2], B[2], k) * .8; const big = A[1] === 'big' + i && B[1] === 'big' + i ? 1 : A[1] !== B[1] ? k * (B[1] === 'big' + i ? 1 : 0) + (1 - k) * (A[1] === 'big' + i ? 1 : 0) : 0;
+      g.ry = (A[1] !== B[1] ? k : 0) * Math.PI * 2 + Math.sin(t * .55 + i) * (.16 + .34 * big) + hero.rx * .2; g.rx = Math.cos(t * .43 + i * 1.7) * (.08 + .13 * big) + hero.ry * .12;
+      const sp = seg(p, .085, .165); g.s = sp > 0 && sp < 1 ? Math.sin(sp * Math.PI) * .55 : 0;
+      // Avant la séparation : un seul X, violet comme ONYX Ember ; les couleurs naissent en s'écartant.
+      const col = seg(p, .09, .15); g.a = mix3(TINT.hq[0], TINT[KEYS[i]][0], col); g.b = mix3(TINT.hq[1], TINT[KEYS[i]][1], col); g.f = bizPre * (i === 3 || p > .088 ? 1 : 0);
+    });
+    const on = p > F0 && p < F0 + FL * 4 ? KEYS[fi] : 'hq'; ST.goal = TINT[on]; return GEM;
+  };
+
+  /* ---------- 9. Le couloir : les services défilent au plafond et au sol, vers le regard ---------- */
+  if ($('planA')) scene($('business-integrations'), (p, pre) => {
+    if (rm) return; const o = out(seg(pre, .1, 1)), a = 88 - 27 * o, y = -14 + 34 * p; put($('planA'), `rotateX(${(-a).toFixed(2)}deg) translate3d(0,${(-y).toFixed(2)}%,0)`); put($('planB'), `rotateX(${a.toFixed(2)}deg) translate3d(0,${y.toFixed(2)}%,0)`);
+    put($('corrT'), `translate3d(0,0,0) scale(${(.8 + .2 * o + .12 * p).toFixed(4)})`); fade($('corrT'), seg(pre, .35, .85));
+  }, { mood: [1.5, 1.25] });
+
+  /* ---------- 10. L'offre et les questions : des X en 3D qui réagissent ---------- */
+  if ($('s-o0')) {
+    const G = ['hq', 'team', 'core', 'pilot', 'hq'].map(gem), hov = [0, 0], cards = $$('.offer'); if (!rm) cards.forEach((c, i) => { c.addEventListener('pointerenter', () => { hov[i] = 1; }); c.addEventListener('pointerleave', () => { hov[i] = 0; }); });
+    const turn = [0, 0]; poses.push([$('obtenir'), .2, (now) => { hov.forEach((h, i) => { turn[i] += (h * Math.PI * 2 - turn[i]) * .06; }); return G.map((g, i) => { const [x, y, w] = slot('s-o' + i), h = turn[i ? 1 : 0], seen = seg(vh - y, 0, vh * .3); return Object.assign(g, { x, y, w, f: seen, s: (1 - out(seen)) * 1.2, ry: h + (1 - out(seen)) * 3 + Math.sin(now / 1200 + i) * .32, rx: Math.cos(now / 1500 + i) * .14, g: .9 + (h / 6.3) * .9 }); }); }]);
+    scene($('obtenir'), () => {}, { free: true, mood: [.55, 1] });
+  }
+  if ($('s-q')) {
+    const G = gem(); let hit = -1e6; $$('.faq details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) { hit = performance.now(); if (ST && !rm) { const [x, y] = slot('s-q'); ST.ripple(x, y); } } }));
+    poses.push([$('questions'), .2, (now) => { const [x, y, w] = slot('s-q'), h = Math.exp(-(now - hit) / 420), k = out(seg(vh - y, 0, vh * .5)); return [Object.assign(G, { x, y, w: w * (1 + h * .08), f: k, s: (1 - k) + h * .22, g: 1 + h * 2.2, ry: scrollY / vh * 2.4 + now / 5200, rx: Math.cos(now / 2100) * .22 })]; }]);
+    scene($('questions'), () => {}, { free: true, mood: [-.7, 1.15] });
+  }
+
+  /* ---------- 11. Le logo se reforme à la fin ---------- */
+  if ($('endWord')) {
+    const G = gem(), L = [...$('endWord').children]; let P = 0, done = false;
+    scene($('fin'), (p, pre) => {
+      if (rm) return; P = c01(pre * .3 + p * .7);
+      L.slice(0, 3).forEach((l, i) => { const k = out(seg(P, .28 + i * .05, .66 + i * .04)), f = 1 - k; put(l, f ? `translate3d(${([-60, -14, 34][i] * f).toFixed(2)}vw,${([10, -70, 64][i] * f).toFixed(2)}vh,0) rotate(${([-50, 24, 40][i] * f).toFixed(1)}deg) scale(${(1 + 1.6 * f).toFixed(3)})` : ''); fade(l, seg(P, .28 + i * .05, .46 + i * .05)); });
+      const t = seg(P, .72, .84); fade($('endT'), t); put($('endT'), `translate3d(0,${((1 - out(t)) * 46).toFixed(1)}px,0)`); if (P > .69 !== done) { done = !done; if (done && ST) { const [x, y] = slot('s-end'); ST.ripple(x, y); } }
+    }, { mood: [0, 1] });
+    poses.push([$('fin'), .34, (now) => { const [x, y, w] = slot('s-end'), k = io(seg(P, .24, .7)), e = 1 - k; return [Object.assign(G, { x: lerp(vw / 2, x, k), y: lerp(vh / 2, y, k), w: lerp(Math.min(vh, vw) * .82, w, k), f: seg(P, .24, .36), s: e * 1.15, ry: e * 5 + hero.rx * .4, rx: e * -1.1 + hero.ry * .25, g: 1 + 1.5 * e + 1.8 * Math.max(0, 1 - Math.abs(P - .7) * 12) })]; }]);
+  }
+
+  /* ---------- Moteur ---------- */
+  let sy = scrollY, last = performance.now(), raf = 0, idle = 0, dimNow = 1;
+  const bar = $('navBar');
+  const tick = (now) => {
+    raf = 0; const dt = Math.min(60, now - last); last = now; const d = scrollY - sy; sy = Math.abs(d) < .4 || rm || Math.abs(d) > vh * 6 ? scrollY : sy + d * (1 - Math.exp(-dt / 85));
+    let mood = null;
+    for (const s of scenes) { const p = rm ? 1 : c01((sy - s.top + (s.free ? vh : 0)) / s.len), pre = rm ? 1 : c01((sy - s.top) / (vh * .8) + 1); if (p !== s.last || pre !== s.pre) { s.last = p; s.pre = pre; s.fn(p, pre); } if (s.mood && sy >= s.top - vh * .55) mood = s.mood; }
+    const hx = c01(sy / Math.max(1, document.documentElement.scrollHeight - vh)); if (bar) put(bar, `scaleX(${hx.toFixed(4)})`);
+    hero.rx += (hero.tx - hero.rx) * .06; hero.ry += (hero.ty - hero.ry) * .06;
+    if (ST && ST.ok) {
+      const G = []; ST.goal = TINT.hq; if (lx && sy < vh * 1.35 + 200) G.push(poseHero(now)); const b = scenes.find((s) => s.el === biz); bizOn = Boolean(b) && sy > b.top - vh * .6 && sy < b.top + b.h - vh * .55; if (bizOn && !rm) { G.push(...poseBiz(now)); const out2 = c01((b.top + b.h - vh - sy) / (vh * .4) + 1); for (const g of GEM) g.f *= out2; } if (!rm) for (const [el, m, f] of poses) { const r = el.getBoundingClientRect(); if (r.top < vh * m + 1 && r.bottom > 0) G.push(...f(now)); }
+      for (const k of ['a', 'b']) ST[k] = mix3(ST[k], ST.goal[k === 'a' ? 0 : 1], 1 - Math.exp(-dt / 260)); dimNow += ((ST.want ?? 1) - dimNow) * .06; ST.dim = dimNow; ST.gems = G; ST.y = -sy / vh * .11; const mv = 1 - Math.exp(-dt / 620); ST.g += ((mood ? mood[0] : 0) - ST.g) * mv; ST.z += ((mood ? mood[1] : 1) - ST.z) * mv; ST.v += (c01(Math.abs(d) / vh * 1.1) - ST.v) * .09;
+      const t = now / 1000, lxp = hero.tx * .5 * (vw / vh) || Math.sin(t * .13) * .5, ly = -hero.ty * .42 || Math.cos(t * .17) * .24; ST.light[0] += (lxp - ST.light[0]) * .035; ST.light[1] += (ly - ST.light[1]) * .035;
+      // Au repos, une image sur deux suffit.
+      const calm = Math.abs(d) < .4 && now - t0 > 3200 && !bizOn; if (!calm || (idle ^= 1)) ST.draw(now, calm ? 0 : dt);
+      raf = requestAnimationFrame(tick);
+    } else if (Math.abs(scrollY - sy) > .3) raf = requestAnimationFrame(tick);
+  };
+  const kick = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => { measure(); kick(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); });
+  addEventListener('load', () => { measure(); kick(); }); measure(); kick(); if (document.fonts?.ready) document.fonts.ready.then(() => { measure(); kick(); });
+  if ('ResizeObserver' in window) { let h = 0; new ResizeObserver(() => { const n = document.body.offsetHeight; if (Math.abs(n - h) > 2) { h = n; measure(); kick(); } }).observe(document.body); }
+
+  if (ST && !rm) addEventListener('pointerdown', (e) => ST.ripple(e.clientX, e.clientY), { passive: true });
+
+  /* ---------- Apparitions simples et menu ---------- */
+  const seen = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) e.target.classList.add('seen'); }, { threshold: .12 });
+  $$('.sec, .tools-h, .panel, .offer').forEach((e) => seen.observe(e)); if ($('planA')) new IntersectionObserver(([e]) => cls($('business-integrations'), 'run', e.isIntersecting)).observe($('business-integrations'));
+  // Les cartes s'inclinent vers la souris, une lumière suit leur bord.
+  if (!rm && matchMedia('(hover:hover)').matches) $$('.offer, .panel').forEach((o) => { const set = (k, v) => o.style.setProperty(k, v); o.addEventListener('pointermove', (e) => { const r = o.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; set('--mx', x * 100 + '%'); set('--my', y * 100 + '%'); set('--tx', (x - .5).toFixed(3)); set('--ty', (y - .5).toFixed(3)); }); o.addEventListener('pointerleave', () => { set('--tx', 0); set('--ty', 0); }); });
+  // Les liens arrivent au bon moment de la scène, pas à son début encore vide.
+  const AT = { direct: .015, integrations: .3, business: .03 }, goTo = (id, how) => { const s = scenes.find((x) => x.el.id === id); if (!s) return false; measure(); scrollTo({ top: s.top + AT[id] * s.len, behavior: how }); return true; };
+  if (!rm) { document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'), id = a && a.hash.slice(1); if (!id || !(id in AT) || !goTo(id, 'smooth')) return; e.preventDefault(); history.pushState(null, '', a.hash); const t = $(id); t.tabIndex = -1; t.focus({ preventScroll: true }); }); addEventListener('load', () => { const id = location.hash.slice(1); if (id in AT) setTimeout(() => goTo(id, 'instant'), 60); }); }
+  const links = $$('.nav-links a'), spy = new IntersectionObserver((l) => { for (const e of l) links.forEach((a) => { if (a.hash === '#' + e.target.id) a.classList.toggle('on', e.isIntersecting); }); }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((a) => { const s = document.querySelector(a.hash); if (s) spy.observe(s); });
+  if (wall) { const near = new IntersectionObserver((l) => { if (l.some((e) => e.isIntersecting)) { loadApps(); near.disconnect(); } }, { rootMargin: '250% 0px' }); near.observe(wall.closest('section')); if ($('planA')) near.observe($('planA')); const calm = window.requestIdleCallback || ((f) => setTimeout(f, 400)); addEventListener('load', () => setTimeout(() => calm(loadApps), 4200)); }
+  if (vid && rm) { vid.controls = true; vid.preload = 'metadata'; }
+
+  /* ---------- GitHub : version, tailles et nouveautés (les textes fixes restent si c'est indisponible) ---------- */
+  const isWin = /Windows/i.test(navigator.userAgent), file = (h) => decodeURIComponent(h.split('/').pop()), mo = (b) => Math.round(b / 1048576) + ' Mo';
+  const safe = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  (async () => {
+    let rel = null; try { rel = JSON.parse(sessionStorage.getItem('onyx-rel3') || 'null'); } catch {}
+    if (!rel) try { const r = await fetch('https://api.github.com/repos/XTSR210/ONYX_EMBER/releases/latest'); if (!r.ok) return; const x = await r.json(); rel = { v: String(x.tag_name || '').replace(/^v/, ''), d: x.published_at, body: x.body || '', size: Object.fromEntries((x.assets || []).map((a) => [a.name, a.size])) }; try { sessionStorage.setItem('onyx-rel3', JSON.stringify(rel)); } catch {} } catch { return; }
+    if (!rel.v) return; const a = rel.size[file($('dlMac').href)], b = rel.size[file($('dlWin').href)], day = new Date(rel.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('relCap').textContent = `Version ${rel.v} du ${day}` + (a ? `, Mac ${mo(a)}` : '') + (b ? `, Windows ${mo(b)}` : ''); $('heroCap').textContent = `Pour Mac et Windows. Version ${rel.v}`;
+    const items = rel.body.split('\n').filter((l) => /^\s*[-*] /.test(l)).slice(0, 5).map((l) => '<li>' + safe(l.replace(/^\s*[-*] /, '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') + '</li>');
+    if (items.length) { $('newsVer').textContent = rel.v; $('newsList').innerHTML = items.join(''); $('news').hidden = false; }
+  })();
+
+  /* ---------- Après un téléchargement : comment ouvrir l'app la première fois ---------- */
+  const help = $('help');
+  if (help && help.showModal) {
+    document.addEventListener('click', (e) => { const a = e.target.closest('a[href*="/releases/latest/download/"]'); if (!a) return; const win = /\.exe$/i.test(a.href); $('helpMac').hidden = win; $('helpWin').hidden = !win; $('helpRetry').href = a.href; setTimeout(() => { if (!help.open) help.showModal(); }, 400); });
+    $('helpClose').addEventListener('click', () => help.close()); help.addEventListener('click', (e) => { if (e.target === help) help.close(); });
+  }
+  if (isWin) root.classList.add('win');
 })();
