@@ -19,19 +19,25 @@
   const mix3 = (a, b, k) => [0, 1, 2].map((i) => lerp(a[i], b[i], k));
 
   /* ---------- Scènes ---------- */
-  const scenes = [];
-  const scene = (el, fn, o = {}) => { if (!el) return; let at = el; if (o.free) { at = document.createElement('i'); at.className = 'mk'; el.before(at); } scenes.push({ el, at, fn, top: 0, len: 1, last: -1, ...o }); };
-  const measure = () => { vw = innerWidth; vh = innerHeight; small = vw < 820; for (const s of scenes) { s.top = s.at.getBoundingClientRect().top + scrollY; s.pre = -1; s.h = s.el.offsetHeight; s.len = s.free ? s.h + vh : Math.max(1, s.h - vh); s.last = -1; } };
+  const scenes = []; let sy = scrollY;
+  const scene = (el, fn, o = {}) => { if (!el) return; let at = el; if (o.free) { at = document.createElement('i'); at.className = 'mk'; el.before(at); } scenes.push({ el, at, fn, top: 0, len: 1, last: -1, st: rm ? null : el.querySelector(':scope > .stick'), ...o }); };
+  // Le bord d'une scène qui arrive ou qui part se fond dans la pierre au lieu d'être coupé net.
+  const soft = (s, pre) => { const post = c01((sy - s.top - s.len) / vh), a = pre < 1 && s.top > 0 ? Math.round(vh * .3 * Math.min(1, (1 - pre) * 3)) : 0, b = post > 0 && post < 1 ? Math.round(vh * .3 * Math.min(1, post * 4)) : 0; if (a === s.mt && b === s.mb) return; s.mt = a; s.mb = b; s.st.classList.toggle('soft', Boolean(a || b)); s.st.style.setProperty('--mt', a + 'px'); s.st.style.setProperty('--mb', b + 'px'); };
+  // Cartes et questions : elles montent et se posent, au rythme du défilement.
+  let rise = []; const pageTop = (e) => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
+  const lift = () => { for (const r of rise) { const k = Math.round(out(seg(sy + vh - r.y, 0, vh * .46)) * 500) / 500; if (k === r.k) continue; r.k = k; r.el.style.translate = k < 1 ? `0 ${((1 - k) * 130).toFixed(1)}px` : ''; r.el.style.scale = k < 1 ? (.93 + .07 * k).toFixed(4) : ''; r.el.style.opacity = k < 1 ? seg(k, 0, .75).toFixed(3) : ''; } };
+  const measure = () => { vw = innerWidth; vh = innerHeight; small = vw < 820; for (const s of scenes) { s.top = s.at.getBoundingClientRect().top + scrollY; s.pre = -1; s.h = s.el.offsetHeight; s.len = s.free ? s.h + vh : Math.max(1, s.h - vh); s.last = -1; } if (!rm) rise = $$('.offer, .news, .faq details').map((el) => ({ el, y: pageTop(el), k: -1 })); };
 
   const gem = (k = 'hq') => ({ x: 0, y: 0, w: 0, f: 0, s: 0, g: 1, rx: 0, ry: 0, rz: 0, a: TINT[k][0], b: TINT[k][1] });
   const slotR = {}, slot = (id) => { const e = slotR[id] ||= $(id), r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
   const poses = []; // [section, marge en écrans, pose] : dessinées seulement quand la section est à l'écran
 
   /* ---------- 1. Ouverture ---------- */
-  const lx = $('lx'), hero = { rx: 0, ry: 0, tx: 0, ty: 0 }, t0 = performance.now(), X0 = { x: 0, y: 0, w: 0, f: 0 };
+  const lx = $('lx'), hero = { rx: 0, ry: 0, tx: 0, ty: 0 }, X0 = { x: 0, y: 0, w: 0, f: 0 };
   addEventListener('pointermove', (e) => { hero.tx = (e.clientX / vw - .5) * 2; hero.ty = (e.clientY / vh - .5) * 2; }, { passive: true });
   const letters = ['.lo', '.ln', '.ly'].map((s) => document.querySelector(s));
-  let heroP = 0;
+  let heroP = 0, t0 = performance.now(), ready = 0;
+  const ease5 = (k) => k * k * k * (k * (k * 6 - 15) + 10);
   scene($('top'), (p) => {
     if (rm) return; heroP = p; cls($('hint'), 'gone', p > .01); const k = io(seg(p, .05, .75)), o = 1 - seg(p, .06, .34);
     letters.forEach((l, i) => { if (!l || (l._o === undefined && p <= .002)) return; l.style.animation = 'none'; const f = inn(seg(p, .02 + i * .02, .5)); put(l, `translate3d(${([-.42, -.2, .02][i] * vw * f).toFixed(1)}px,${([.1, -.34, -.3][i] * vh * f).toFixed(1)}px,0) rotate(${([-16, -7, 12][i] * f).toFixed(1)}deg) scale(${(1 + 1.9 * f).toFixed(3)})`); fade(l, 1 - seg(p, .16, .4)); });
@@ -39,10 +45,10 @@
     const orb = $('orbit'); if (orb && (orb._o !== undefined || p > .002)) { orb.style.animation = 'none'; fade(orb, 1 - seg(p, .25, .7)); put(orb, `scale(${(1 + k * 1.1).toFixed(3)})`); }
   });
   const poseHero = (now) => {
-    const r = lx.getBoundingClientRect(), t = (now - t0) / 1000, a = out(seg(t, .4, 1.6)), z = inn(seg(heroP, .08, .95)), k = io(seg(heroP, .04, .7));
+    const r = lx.getBoundingClientRect(), t = ready < 0 ? (now - t0) / 1000 : 0, a = ease5(seg(t, .1, 1.9)), z = inn(seg(heroP, .08, .95)), k = io(seg(heroP, .04, .7));
     X0.x = lerp(r.left + r.width / 2, vw / 2, k); X0.y = lerp(r.top + r.height / 2, vh / 2, k); X0.w = lerp(r.width, Math.max(vw, vh) * 3.4, z);
-    X0.s = (1 - a) * 2.6 + inn(seg(heroP, .3, .95)) * 1.25; X0.rx = (1 - a) * -.9 + hero.ry * .32 * (1 - k); X0.ry = (1 - a) * 1.7 + hero.rx * .5 * (1 - k) + k * Math.PI; X0.rz = 0;
-    X0.g = seg(t, 1.1, 1.35) * (1 + 1.6 * (1 - seg(t, 1.35, 2.4))) + k * .9; X0.f = seg(t, .35, .8) * (1 - seg(heroP, .74, .97)); X0.a = TINT.hq[0]; X0.b = TINT.hq[1];
+    X0.s = (1 - a) * .52 + inn(seg(heroP, .3, .95)) * 1.25; X0.rx = (1 - a) * -.45 + hero.ry * .32 * (1 - k); X0.ry = (1 - a) * 1.3 + hero.rx * .5 * (1 - k) + k * Math.PI; X0.rz = 0;
+    X0.g = ease5(seg(t, 1, 1.75)) * (1 + 1.4 * (1 - ease5(seg(t, 1.75, 3.1)))) + k * .9; X0.f = ease5(seg(t, .05, .7)) * (1 - seg(heroP, .74, .97)); X0.a = TINT.hq[0]; X0.b = TINT.hq[1];
     return X0;
   };
 
@@ -130,7 +136,7 @@
       put(box, `perspective(1600px) rotateX(${((1 - z) * 26).toFixed(2)}deg) rotateZ(${((1 - z) * -7).toFixed(2)}deg) scale(${(.6 + .4 * z).toFixed(4)})`); fade(box, seg(p, .2, .235)); fade($('filmSub'), seg(p, .64, .72));
       const on = p > .3 && p < 1; if (on !== playing) { playing = on; if (on) { vid.play().catch(() => { vid.controls = true; }); } else vid.pause(); }
     }, { mood: [-.55, 1.2] });
-    poses.push([$('film'), .9, (now) => { const [x, y, w] = slot('s-f'), k = io(seg(filmP, .08, .27)); return [Object.assign(G, { x: lerp(x, vw / 2, k), y: lerp(y, slot('screen')[1], k), w: lerp(w, Math.min(vh * .95, vw * 1.1), k), f: seg(filmPre, .3, .8) * (1 - seg(filmP, .22, .3)), g: 1 + k * 2, ry: (1 - k) * (Math.sin(now / 1500) * .5 + hero.rx * .4 + (1 - out(seg(filmPre, .3, 1))) * 3), rx: (1 - k) * Math.cos(now / 1900) * .2 + k * -.45, rz: k * .12 })]; }]);
+    poses.push([$('film'), .9, (now) => { const [x, y, w] = slot('s-f'), k = io(seg(filmP, .08, .27)); return [Object.assign(G, { x: lerp(x, vw / 2, k), y: lerp(y, slot('screen')[1], k), w: lerp(w, Math.min(vh * .95, vw * 1.1), k), f: seg(filmPre, .3, .8) * (1 - seg(filmP, .22, .3)), g: 1 + k * 2, ry: (1 - k) * (Math.sin(now / 1500) * .5 + hero.rx * .4 + (1 - out(seg(filmPre, .3, 1))) * 1.3), rx: (1 - k) * Math.cos(now / 1900) * .2 + k * -.45, rz: k * .12 })]; }]);
   }
 
   /* ---------- 4. Ce qu'elle crée ---------- */
@@ -159,7 +165,7 @@
   /* ---------- 6. IA locale ---------- */
   if ($('locale')) {
     const TX = 'Voici le résumé de ton contrat. Il dure un an et se renouvelle tout seul, sauf si tu préviens deux mois avant la fin. Le prix peut augmenter une fois par an, de 3 % au plus. Le point à surveiller : les frais de résiliation, article 9.', ty = typer($('ltxt'), TX), arcs = $$('#wifi path:not(.cut)'), G = gem(); let P = 0, lit = false;
-    poses.push([$('locale'), 0, (now) => { const [x, y, w] = slot('s-l'), k = out(seg(P, .46, .6)); return [Object.assign(G, { x, y, w: w * (.35 + .65 * k), f: seg(P, .46, .5), g: 1.1 + 3 * (1 - seg(P, .47, .66)), s: (1 - k) * .9, ry: (1 - k) * 4 + Math.sin(now / 1300) * .4 + hero.rx * .3, rx: Math.cos(now / 1700) * .16 })]; }]);
+    poses.push([$('locale'), 0, (now) => { const [x, y, w] = slot('s-l'), k = out(seg(P, .46, .6)); return [Object.assign(G, { x, y, w: w * (.35 + .65 * k), f: seg(P, .46, .5), g: 1.1 + 3 * (1 - seg(P, .47, .66)), s: (1 - k) * .5, ry: (1 - k) * 1.7 + Math.sin(now / 1300) * .4 + hero.rx * .3, rx: Math.cos(now / 1700) * .16 })]; }]);
     scene($('locale'), (p) => {
       P = p; if (!rm) { fade($('wifi').firstElementChild, 1 - seg(p, .42, .46)); if (p > .47 !== lit) { lit = !lit; if (lit && ST) { const [x, y] = slot('s-l'); ST.ripple(x, y); } } }
       const o = seg(p, .12, .34); arcs.forEach((a, i) => { a.style.opacity = 1 - c01(o * 3 - i) * .88; }); $('wifi').style.setProperty('--cut', seg(p, .3, .4).toFixed(3)); cls($('wifi'), 'off', p > .36);
@@ -218,7 +224,7 @@
       let n = 0; while (n < st.length - 2 && p >= st[n + 1][0]) n++; const A = st[n], B = st[n + 1], k = io(seg(p, A[0], B[0]));
       const at = (id) => id.startsWith('big') ? (small ? [vw * .5, vh * .235, Math.min(vw * .42, vh * .2)] : [vw * .705, vh * .36, Math.min(vw * .23, vh * .42)]) : slot(id), a = at(A[1]), b = at(B[1]);
       g.x = lerp(a[0], b[0], k); g.y = lerp(a[1], b[1], k); g.w = lerp(a[2], b[2], k); g.g = lerp(A[2], B[2], k) * .8; const big = A[1] === 'big' + i && B[1] === 'big' + i ? 1 : A[1] !== B[1] ? k * (B[1] === 'big' + i ? 1 : 0) + (1 - k) * (A[1] === 'big' + i ? 1 : 0) : 0;
-      g.ry = (A[1] !== B[1] ? k : 0) * Math.PI * 2 + Math.sin(t * .55 + i) * (.16 + .34 * big) + hero.rx * .2; g.rx = Math.cos(t * .43 + i * 1.7) * (.08 + .13 * big) + hero.ry * .12;
+      g.ry = (A[1] !== B[1] ? Math.sin(k * Math.PI) : 0) * 1.05 + Math.sin(t * .55 + i) * (.16 + .34 * big) + hero.rx * .2; g.rx = Math.cos(t * .43 + i * 1.7) * (.08 + .13 * big) + hero.ry * .12;
       const sp = seg(p, .085, .165); g.s = sp > 0 && sp < 1 ? Math.sin(sp * Math.PI) * .55 : 0;
       // Avant la séparation : un seul X, violet comme ONYX Ember ; les couleurs naissent en s'écartant.
       const col = seg(p, .09, .15); g.a = mix3(TINT.hq[0], TINT[KEYS[i]][0], col); g.b = mix3(TINT.hq[1], TINT[KEYS[i]][1], col); g.f = bizPre * (i === 3 || p > .088 ? 1 : 0);
@@ -228,19 +234,19 @@
 
   /* ---------- 9. Le couloir : les services défilent au plafond et au sol, vers le regard ---------- */
   if ($('planA')) scene($('business-integrations'), (p, pre) => {
-    if (rm) return; const o = out(seg(pre, .1, 1)), a = 88 - 27 * o, y = -14 + 34 * p; put($('planA'), `rotateX(${(-a).toFixed(2)}deg) translate3d(0,${(-y).toFixed(2)}%,0)`); put($('planB'), `rotateX(${a.toFixed(2)}deg) translate3d(0,${y.toFixed(2)}%,0)`);
+    if (rm) return; const o = .3 * out(seg(pre, .5, 1)) + .7 * io(seg(p, 0, .34)), a = 87 - 26 * o + 12 * inn(seg(p, .74, 1)), y = -14 + 34 * p, see = .35 * seg(pre, .8, 1) + .65 * seg(p, 0, .16), end = 1 - io(seg(p, .72, .97)); fade($('planA'), see * end); fade($('planB'), see * end); put($('planA'), `rotateX(${(-a).toFixed(2)}deg) translate3d(0,${(-y).toFixed(2)}%,0)`); put($('planB'), `rotateX(${a.toFixed(2)}deg) translate3d(0,${y.toFixed(2)}%,0)`);
     put($('corrT'), `translate3d(0,0,0) scale(${(.8 + .2 * o + .12 * p).toFixed(4)})`); fade($('corrT'), seg(pre, .35, .85));
   }, { mood: [1.5, 1.25] });
 
   /* ---------- 10. L'offre et les questions : des X en 3D qui réagissent ---------- */
   if ($('s-o0')) {
     const G = ['hq', 'team', 'core', 'pilot', 'hq'].map(gem), hov = [0, 0], cards = $$('.offer'); if (!rm) cards.forEach((c, i) => { c.addEventListener('pointerenter', () => { hov[i] = 1; }); c.addEventListener('pointerleave', () => { hov[i] = 0; }); });
-    const turn = [0, 0]; poses.push([$('obtenir'), .2, (now) => { hov.forEach((h, i) => { turn[i] += (h * Math.PI * 2 - turn[i]) * .06; }); return G.map((g, i) => { const [x, y, w] = slot('s-o' + i), h = turn[i ? 1 : 0], seen = seg(vh - y, 0, vh * .3); return Object.assign(g, { x, y, w, f: seen, s: (1 - out(seen)) * 1.2, ry: h + (1 - out(seen)) * 3 + Math.sin(now / 1200 + i) * .32, rx: Math.cos(now / 1500 + i) * .14, g: .9 + (h / 6.3) * .9 }); }); }]);
+    const turn = [0, 0]; poses.push([$('obtenir'), .2, (now) => { hov.forEach((h, i) => { turn[i] += (h * Math.PI * 2 - turn[i]) * .06; }); return G.map((g, i) => { const [x, y, w] = slot('s-o' + i), h = turn[i ? 1 : 0], seen = seg(vh - y, 0, vh * .3); return Object.assign(g, { x, y, w, f: seen, s: (1 - out(seen)) * .5, ry: h + (1 - out(seen)) * 1.3 + Math.sin(now / 1200 + i) * .32, rx: Math.cos(now / 1500 + i) * .14, g: .9 + (h / 6.3) * .9 }); }); }]);
     scene($('obtenir'), () => {}, { free: true, mood: [.55, 1] });
   }
   if ($('s-q')) {
     const G = gem(); let hit = -1e6; $$('.faq details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) { hit = performance.now(); if (ST && !rm) { const [x, y] = slot('s-q'); ST.ripple(x, y); } } }));
-    poses.push([$('questions'), .2, (now) => { const [x, y, w] = slot('s-q'), h = Math.exp(-(now - hit) / 420), k = out(seg(vh - y, 0, vh * .5)); return [Object.assign(G, { x, y, w: w * (1 + h * .08), f: k, s: (1 - k) + h * .22, g: 1 + h * 2.2, ry: scrollY / vh * 2.4 + now / 5200, rx: Math.cos(now / 2100) * .22 })]; }]);
+    poses.push([$('questions'), .2, (now) => { const [x, y, w] = slot('s-q'), h = Math.exp(-(now - hit) / 420), k = out(seg(vh - y, 0, vh * .5)); return [Object.assign(G, { x, y, w: w * (1 + h * .08), f: k, s: (1 - k) * .5 + h * .14, g: 1 + h * 2.2, ry: scrollY / vh * 2.4 + now / 5200, rx: Math.cos(now / 2100) * .22 })]; }]);
     scene($('questions'), () => {}, { free: true, mood: [-.7, 1.15] });
   }
 
@@ -252,24 +258,36 @@
       L.slice(0, 3).forEach((l, i) => { const k = out(seg(P, .28 + i * .05, .66 + i * .04)), f = 1 - k; put(l, f ? `translate3d(${([-60, -14, 34][i] * f).toFixed(2)}vw,${([10, -70, 64][i] * f).toFixed(2)}vh,0) rotate(${([-50, 24, 40][i] * f).toFixed(1)}deg) scale(${(1 + 1.6 * f).toFixed(3)})` : ''); fade(l, seg(P, .28 + i * .05, .46 + i * .05)); });
       const t = seg(P, .72, .84); fade($('endT'), t); put($('endT'), `translate3d(0,${((1 - out(t)) * 46).toFixed(1)}px,0)`); if (P > .69 !== done) { done = !done; if (done && ST) { const [x, y] = slot('s-end'); ST.ripple(x, y); } }
     }, { mood: [0, 1] });
-    poses.push([$('fin'), .34, (now) => { const [x, y, w] = slot('s-end'), k = io(seg(P, .24, .7)), e = 1 - k; return [Object.assign(G, { x: lerp(vw / 2, x, k), y: lerp(vh / 2, y, k), w: lerp(Math.min(vh, vw) * .82, w, k), f: seg(P, .24, .36), s: e * 1.15, ry: e * 5 + hero.rx * .4, rx: e * -1.1 + hero.ry * .25, g: 1 + 1.5 * e + 1.8 * Math.max(0, 1 - Math.abs(P - .7) * 12) })]; }]);
+    poses.push([$('fin'), .34, (now) => { const [x, y, w] = slot('s-end'), k = io(seg(P, .24, .7)), e = 1 - k; return [Object.assign(G, { x: lerp(vw / 2, x, k), y: lerp(vh / 2, y, k), w: lerp(Math.min(vh, vw) * .82, w, k), f: seg(P, .24, .36), s: e * .62, ry: e * 1.9 + hero.rx * .4, rx: e * -.55 + hero.ry * .25, g: 1 + 1.5 * e + 1.8 * Math.max(0, 1 - Math.abs(P - .7) * 12) })]; }]);
   }
 
   /* ---------- Moteur ---------- */
-  let sy = scrollY, last = performance.now(), raf = 0, idle = 0, dimNow = 1;
+  let last = performance.now(), raf = 0, idle = 0, dimNow = 1;
   const bar = $('navBar');
+  // Chaque X garde son élan : la pose demandée par le défilement est rejointe en douceur, et il s'assemble toujours sous les yeux.
+  const held = new Map(); let shot = 0, wasY = scrollY;
+  const glide = (G, dt) => {
+    shot++; const e = (ms) => 1 - Math.exp(-dt / ms), eF = e(150), eS = e(210), eR = e(170), eW = e(95), eG = e(140), dy = scrollY - wasY, R = []; wasY = scrollY; const turn = (d) => { d = (d + Math.PI) % (Math.PI * 2); return (d < 0 ? d + Math.PI * 2 : d) - Math.PI; };
+    for (const g of G) {
+      let v = held.get(g); if (!v) held.set(g, v = { f: 0, n: -9 });
+      if (v.n < shot - 1 && v.f < .02) Object.assign(v, { f: 0, s: Math.max(g.s || 0, .24) + .22, rx: (g.rx || 0) - .3, ry: (g.ry || 0) - .9, rz: g.rz || 0, w: g.w * .82, g: g.g ?? 1 });
+      v.n = shot; v.x = g.x; v.y = g.y; v.a = g.a; v.b = g.b; v.f += (g.f - v.f) * eF; v.s += ((g.s || 0) - v.s) * eS; v.w += (g.w - v.w) * eW; v.g += ((g.g ?? 1) - v.g) * eG; for (const k of ['rx', 'ry', 'rz']) v[k] += turn((g[k] || 0) - v[k]) * eR; if (v.s < .0015) v.s = 0;
+    }
+    for (const v of held.values()) { if (v.n !== shot) { if (v.f < .01) { v.f = 0; continue; } v.f -= v.f * e(120); v.s += (.6 - v.s) * e(300); v.y -= dy; } R.push(v); }
+    return R;
+  };
   const tick = (now) => {
-    raf = 0; const dt = Math.min(60, now - last); last = now; const d = scrollY - sy; sy = Math.abs(d) < .4 || rm || Math.abs(d) > vh * 6 ? scrollY : sy + d * (1 - Math.exp(-dt / 85));
+    raf = 0; const dt = Math.min(60, now - last); last = now; if (ready >= 0 && ((ready = dt < 26 ? ready + 1 : ready) > 5 || now - t0 > 900)) { ready = -1; t0 = now; } const d = scrollY - sy; sy = Math.abs(d) < .4 || rm || Math.abs(d) > vh * 6 ? scrollY : sy + d * (1 - Math.exp(-dt / 85));
     let mood = null;
-    for (const s of scenes) { const p = rm ? 1 : c01((sy - s.top + (s.free ? vh : 0)) / s.len), pre = rm ? 1 : c01((sy - s.top) / (vh * .8) + 1); if (p !== s.last || pre !== s.pre) { s.last = p; s.pre = pre; s.fn(p, pre); } if (s.mood && sy >= s.top - vh * .55) mood = s.mood; }
-    const hx = c01(sy / Math.max(1, document.documentElement.scrollHeight - vh)); if (bar) put(bar, `scaleX(${hx.toFixed(4)})`);
+    for (const s of scenes) { const p = rm ? 1 : c01((sy - s.top + (s.free ? vh : 0)) / s.len), pre = rm ? 1 : c01((sy - s.top) / (vh * .8) + 1); if (p !== s.last || pre !== s.pre) { s.last = p; s.pre = pre; s.fn(p, pre); } if (s.st) soft(s, pre); if (s.mood && sy >= s.top - vh * .55) mood = s.mood; }
+    lift(); const hx = c01(sy / Math.max(1, document.documentElement.scrollHeight - vh)); if (bar) put(bar, `scaleX(${hx.toFixed(4)})`);
     hero.rx += (hero.tx - hero.rx) * .06; hero.ry += (hero.ty - hero.ry) * .06;
     if (ST && ST.ok) {
       const G = []; ST.goal = TINT.hq; if (lx && sy < vh * 1.35 + 200) G.push(poseHero(now)); const b = scenes.find((s) => s.el === biz); bizOn = Boolean(b) && sy > b.top - vh * .6 && sy < b.top + b.h - vh * .55; if (bizOn && !rm) { G.push(...poseBiz(now)); const out2 = c01((b.top + b.h - vh - sy) / (vh * .4) + 1); for (const g of GEM) g.f *= out2; } if (!rm) for (const [el, m, f] of poses) { const r = el.getBoundingClientRect(); if (r.top < vh * m + 1 && r.bottom > 0) G.push(...f(now)); }
-      for (const k of ['a', 'b']) ST[k] = mix3(ST[k], ST.goal[k === 'a' ? 0 : 1], 1 - Math.exp(-dt / 260)); dimNow += ((ST.want ?? 1) - dimNow) * .06; ST.dim = dimNow; ST.gems = G; ST.y = -sy / vh * .11; const mv = 1 - Math.exp(-dt / 620); ST.g += ((mood ? mood[0] : 0) - ST.g) * mv; ST.z += ((mood ? mood[1] : 1) - ST.z) * mv; ST.v += (c01(Math.abs(d) / vh * 1.1) - ST.v) * .09;
+      for (const k of ['a', 'b']) ST[k] = mix3(ST[k], ST.goal[k === 'a' ? 0 : 1], 1 - Math.exp(-dt / 260)); dimNow += ((ST.want ?? 1) - dimNow) * .06; ST.dim = dimNow; ST.gems = glide(G, dt); ST.y = -sy / vh * .11; const mv = 1 - Math.exp(-dt / 620); ST.g += ((mood ? mood[0] : 0) - ST.g) * mv; ST.z += ((mood ? mood[1] : 1) - ST.z) * mv; ST.v += (c01(Math.abs(d) / vh * 1.1) - ST.v) * .09;
       const t = now / 1000, lxp = hero.tx * .5 * (vw / vh) || Math.sin(t * .13) * .5, ly = -hero.ty * .42 || Math.cos(t * .17) * .24; ST.light[0] += (lxp - ST.light[0]) * .035; ST.light[1] += (ly - ST.light[1]) * .035;
       // Au repos, une image sur deux suffit.
-      const calm = Math.abs(d) < .4 && now - t0 > 3200 && !bizOn; if (!calm || (idle ^= 1)) ST.draw(now, calm ? 0 : dt);
+      const calm = Math.abs(d) < .4 && now - t0 > 3200 && !ST.gems.length; if (!calm || (idle ^= 1)) ST.draw(now, calm ? 0 : dt);
       raf = requestAnimationFrame(tick);
     } else if (Math.abs(scrollY - sy) > .3) raf = requestAnimationFrame(tick);
   };

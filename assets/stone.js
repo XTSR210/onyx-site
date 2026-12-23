@@ -43,7 +43,7 @@ void main(){
   const gem = prog(`attribute vec3 aP,aN;attribute vec4 aK;
 uniform mat4 uV;uniform mat3 uO;uniform vec3 uX;uniform float uK,uS;
 varying vec3 vN,vW,vL;varying vec3 vK;
-void main(){vec3 l=aP+vec3(aK.zw,0.)*uS;vec3 w=uO*l*uK+uX;vL=aP;vW=w;vK=vec3(aK.xy,aN.x);vN=uO*aN;gl_Position=uV*vec4(w,1.);}`, `precision highp float;
+void main(){float i=aK.z*1.7+aK.w*.9,an=uS*.07*i,c=cos(an),s=sin(an),o=aK.x>2.5?1.-smoothstep(0.,.55,uS):1.;mat2 R=mat2(c,s,-s,c);vec3 l=vec3(R*aP.xy*o+aK.zw*uS,aP.z+uS*.16*sin(i*3.3)),m=vec3(R*aN.xy,aN.z);vec3 w=uO*l*uK+uX;vL=aP;vW=w;vK=vec3(aK.xy,aN.x);vN=uO*m;gl_Position=uV*vec4(w,1.);}`, `precision highp float;
 varying vec3 vN,vW,vL;varying vec3 vK;
 uniform vec3 uE,uA,uB;uniform float uG,uT,uF,uS;
 float box(vec2 p,vec2 c,vec2 s,float b){vec2 d=abs(p-c)-s;return(1.-smoothstep(0.,b,d.x))*(1.-smoothstep(0.,b,d.y));}
