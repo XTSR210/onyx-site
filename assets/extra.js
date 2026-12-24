@@ -3,10 +3,19 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], rm = document.documentElement.classList.contains('rm');
   const plain = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const press = (all, b) => all.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  // Chrome et Edge ne jugent jamais « visible » un élément caché par sa propre découpe : on mesure sa place à l'écran (part = hauteur d'écran à atteindre).
+  const watch = window.onyxWatch || (window.onyxWatch = (part, show) => {
+    const wait = new Set(); let on = 0;
+    const look = () => { on = 0; let i = 0; for (const e of wait) { const b = e.getBoundingClientRect(); if (b.height && b.bottom > 0 && b.top < innerHeight * part) { wait.delete(e); show(e, i++); } } };
+    const ask = () => { if (wait.size && !on) on = requestAnimationFrame(look); };
+    for (const t of ['scroll', 'resize', 'load']) addEventListener(t, ask, { passive: true });
+    for (const t of ['click', 'input']) addEventListener(t, () => { ask(); setTimeout(ask, 420); }, { passive: true });
+    return (els) => { els.forEach((e) => wait.add(e)); ask(); };
+  });
   let io = null;
-  const arrive = (els) => { if (io) els.forEach((e) => { e.classList.add('ar'); io.observe(e); }); };
-  if ('IntersectionObserver' in window && !rm) {
-    io = new IntersectionObserver((es) => { let i = 0; es.forEach((e) => { if (!e.isIntersecting) return; e.target.style.setProperty('--d', Math.min(i++, 9) * .045 + 's'); e.target.classList.add('in'); io.unobserve(e.target); }); }, { rootMargin: '0px 0px -7% 0px' });
+  const arrive = (els) => { if (io) { els.forEach((e) => e.classList.add('ar')); io(els); } };
+  if (!rm) {
+    io = watch(.93, (e, i) => { e.style.setProperty('--d', Math.min(i, 9) * .045 + 's'); e.classList.add('in'); });
     arrive($$('.cs,.sq-l li,.mine-l>div,.ver,.lim dt,.lim dd,.tw-g>div,.dg,.os-l li,.mem-l li'));
   }
 

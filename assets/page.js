@@ -21,7 +21,16 @@
   if (!rm) { const o = new IntersectionObserver((l) => { for (const e of l) { const g = gems.find((x) => x.el === e.target); if (e.intersectionRatio > .35) g.to = 1; else if (!e.isIntersecting) { g.to = 0; g.b = 0; } if (g.xd) g.xd.classList.toggle('born', g.to === 1); } }, { threshold: [0, .4] }); gems.forEach((g) => o.observe(g.el)); }
 
   // ---------- Titres révélés par un trait oblique ----------
-  if (!rm) { const o = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px' }); $$('.rv').forEach((e) => o.observe(e)); }
+  // Chrome et Edge ne jugent jamais « visible » un élément caché par sa propre découpe : on mesure sa place à l'écran (part = hauteur d'écran à atteindre).
+  const watch = window.onyxWatch || (window.onyxWatch = (part, show) => {
+    const wait = new Set(); let on = 0;
+    const look = () => { on = 0; let i = 0; for (const e of wait) { const b = e.getBoundingClientRect(); if (b.height && b.bottom > 0 && b.top < innerHeight * part) { wait.delete(e); show(e, i++); } } };
+    const ask = () => { if (wait.size && !on) on = requestAnimationFrame(look); };
+    for (const t of ['scroll', 'resize', 'load']) addEventListener(t, ask, { passive: true });
+    for (const t of ['click', 'input']) addEventListener(t, () => { ask(); setTimeout(ask, 420); }, { passive: true });
+    return (els) => { els.forEach((e) => wait.add(e)); ask(); };
+  });
+  if (!rm) watch(.88, (e) => e.classList.add('in'))($$('.rv'));
 
   // ---------- Les fenêtres : chaque étape montre une vraie vue de l'app ----------
   const apps = $$('.ap').map((el) => ({ el, win: $('.ap-w', el), steps: $$('.ap-s', el), shots: $$('.sh', el), on: -1, img: -1 }));
