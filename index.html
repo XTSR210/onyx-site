@@ -20,10 +20,11 @@
 <link rel="preconnect" href="https://onyx-api.ecomsia.fr" crossorigin>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX Ember","alternateName":"ONYX","description":"Claude, ChatGPT et une IA locale dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","url":"https://onyx.ecomsia.fr/","image":"https://onyx.ecomsia.fr/assets/og.png","publisher":{"@type":"Organization","name":"XTSR"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX BUSINESS","description":"Le pack entreprise d’ONYX : ONYX Team pour les employés, ONYX Core pour le serveur, ONYX Pilot pour le responsable, ONYX HQ pour le suivi.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","url":"https://onyx.ecomsia.fr/#business","publisher":{"@type":"Organization","name":"XTSR"}}]</script>
 <script>{const q=(s)=>matchMedia(s).matches;document.documentElement.className='js'+(q('(prefers-reduced-motion: reduce)')||q('(max-height:480px) and (orientation:landscape) and (pointer:coarse)')?' rm':'');}</script>
-<link rel="stylesheet" href="assets/site.css?v=9">
+<link rel="stylesheet" href="assets/site.css?v=10">
 <script src="assets/stone.js?v=9" defer></script>
 <script src="assets/site.js?v=12" defer></script>
 <script src="/assets/menu.js?v=1" defer></script>
+<script src="/assets/ask.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -267,16 +268,16 @@
   <h2 class="h2">Deux façons d’avoir ONYX.</h2>
   <form class="cle" id="cle" action="https://onyx-api.ecomsia.fr/maj/cle" method="post">
     <div><h3>Installer ONYX</h3><p>Une <b>clé d’authentification</b> est obligatoire, pour ONYX Ember comme pour ONYX BUSINESS. Elle se colle ici, puis le téléchargement démarre, sur Mac ou Windows.</p></div>
-    <div class="cle-f"><input name="cle" required autocomplete="off" spellcheck="false" aria-label="Clé d’authentification ou lien personnel" placeholder="ONYX-XXXX-XXXX-XXXX-XXXX"><button class="btn btn-main">Installer</button><p>Pas encore de clé ? <a href="mailto:contact@ecomsia.fr?subject=Ma%20cl%C3%A9%20ONYX">Recevoir la mienne</a></p></div>
+    <div class="cle-f"><input name="cle" required autocomplete="off" spellcheck="false" aria-label="Clé d’authentification ou lien personnel" placeholder="ONYX-XXXX-XXXX-XXXX-XXXX"><button class="btn btn-main">Installer</button><p>Pas encore de clé ? <a data-ask="" href="mailto:contact@ecomsia.fr?subject=Ma%20cl%C3%A9%20ONYX">Demander la mienne</a></p></div>
   </form>
   <div class="offers">
     <article class="offer hq" data-gem="0"><div class="four" aria-hidden="true"><i class="slot" id="s-o0"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i></div><h3>ONYX Ember</h3><p class="for">Pour toi, sur ton Mac ou ton PC.</p>
       <ul><li>Claude, ChatGPT, IA par clé et IA locale</li><li>Documents, sites et programmes</li><li>La bibliothèque d’intégrations, et les tiennes</li><li>Les mises à jour automatiques</li></ul>
-      <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20Ember">Recevoir ma clé</a>
+      <a class="btn btn-main" data-ask="ember" href="mailto:contact@ecomsia.fr?subject=ONYX%20Ember">Recevoir ma clé</a>
       <div class="dls"><p class="dl">La clé d’authentification est demandée pour l’installer. <a href="/aide/#installer">Comment l’installer</a></p><p class="dl" id="relCap"></p></div></article>
     <article class="offer pack" data-gem="1"><div class="four" aria-hidden="true"><i class="slot team" id="s-o1"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot core" id="s-o2"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot pilot" id="s-o3"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot hq" id="s-o4"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i></div><h3>ONYX BUSINESS</h3><p class="for">Pour votre équipe, sur votre serveur.</p>
       <ul><li>Team, Core et Pilot, avec notre suivi depuis HQ</li><li>L’installation et les réglages avec vous</li><li>Vos intégrations branchées sur mesure</li><li>La formation de l’équipe</li></ul>
-      <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20BUSINESS%20pour%20mon%20entreprise">Donner ONYX à mon équipe</a>
+      <a class="btn btn-main" data-ask="business" href="mailto:contact@ecomsia.fr?subject=ONYX%20BUSINESS%20pour%20mon%20entreprise">Donner ONYX à mon équipe</a>
       <div class="dls"><p class="dl">Une clé d’authentification pour toute l’entreprise, demandée à l’installation. Le prix dépend du nombre de postes et de votre serveur.</p></div></article>
   </div>
   <div class="news" id="news" hidden><h3>Nouveautés de la version <span id="newsVer"></span></h3><ul id="newsList"></ul><a href="/nouveautes/">Toutes les nouveautés</a></div>
@@ -285,8 +286,8 @@
 <section class="sec faq" id="questions">
   <div class="faq-s"><h2 class="h2">Questions fréquentes</h2><i class="slot" id="s-q" aria-hidden="true"></i></div>
   <div class="faq-l">
-    <details><summary>Comment installer ONYX ?</summary><p>Avec une clé d’authentification, obligatoire pour ONYX Ember comme pour ONYX BUSINESS. Colle-la dans « Installer ONYX » : le téléchargement démarre, pour Mac ou Windows. Pas encore de clé ? Écris-nous à contact@ecomsia.fr.</p></details>
-    <details><summary>ONYX est-il gratuit ?</summary><p>Non. ONYX Ember et ONYX BUSINESS sont payants : écris-nous pour connaître le tarif. Avec Claude ou ChatGPT, tu utilises en plus ton propre compte ou ta clé.</p></details>
+    <details><summary>Comment installer ONYX ?</summary><p>Avec une clé d’authentification, obligatoire pour ONYX Ember comme pour ONYX BUSINESS. Colle-la dans « Installer ONYX » : le téléchargement démarre, pour Mac ou Windows. Pas encore de clé ? <a data-ask="" href="mailto:contact@ecomsia.fr?subject=Ma%20cl%C3%A9%20ONYX">Demande la tienne</a> : trois questions, et la réponse arrive par e-mail.</p></details>
+    <details><summary>ONYX est-il gratuit ?</summary><p>Non. ONYX Ember et ONYX BUSINESS sont payants. <a data-ask="" href="mailto:contact@ecomsia.fr?subject=ONYX">Demande le prix</a> pour ton nombre d’ordinateurs, sans engagement. Avec Claude ou ChatGPT, tu utilises en plus ton propre compte ou ta clé.</p></details>
     <details><summary>Mes données restent-elles privées ?</summary><p>Avec l’IA locale, tout reste sur ton ordinateur. Avec Claude ou ChatGPT, tes messages partent chez eux, selon leurs conditions. Dans ONYX BUSINESS, les modèles tournent sur le serveur de l’entreprise ; les IA en ligne sont une option que vous activez.</p></details>
     <details><summary>Quel ordinateur faut-il ?</summary><p>Un Mac avec puce Apple (M1 ou plus récent) ou un PC sous Windows 10 ou 11. Pour l’IA locale, ONYX te dit quels modèles tournent bien sur ta machine.</p></details>
     <details><summary>Quel serveur faut-il pour ONYX BUSINESS ?</summary><p>Cela dépend du nombre de postes et des modèles choisis. Nous regardons votre matériel avec vous avant le devis.</p></details>

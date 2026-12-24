@@ -54,7 +54,7 @@ main:focus{outline:none}
 .nav-links a{font-size:14.5px;font-weight:550;color:var(--ash);text-decoration:none;padding:9px 13px;border-radius:10px;transition:color .2s,background .2s}
 .nav-links a:hover{color:var(--bone);background:rgba(226,216,255,.08)}
 .nav-links a.on{color:var(--bone)}
-.nav-cta{margin-left:auto;height:100%;display:flex;align-items:center;padding:0 26px;background:var(--bone);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;transition:background .2s}
+.nav-cta{margin:0 10px 0 auto;height:40px;border-radius:12px;display:flex;align-items:center;padding:0 20px;background:var(--bone);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;transition:background .2s}
 .nav-cta:hover{background:#fff}
 .nav-bar{position:absolute;left:0;right:0;bottom:-1px;height:2px;z-index:1;background:var(--grad);transform:scaleX(0);transform-origin:0 50%}
 
@@ -566,6 +566,7 @@ html:not(.gl):not(.rm):not(.no-js) .slot,:is(.rm,.no-js) .last .lx .slot{backgro
 .mn-more a:hover{color:var(--bone);background:rgba(226,216,255,.08)}
 .mn-more .mn-get{display:none}
 @media (max-width:819px){
+  .nav-cta{margin-right:0}
   .nav-m{display:block;position:relative;width:56px;height:100%;margin-left:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .nav-m i{position:absolute;left:17px;top:50%;width:22px;height:2px;margin-top:-1px;border-radius:2px;background:var(--bone);transform:translateY(-4px);transition:transform .45s var(--ease),background .3s}
   .nav-m i+i{transform:translateY(4px)}
