@@ -407,6 +407,7 @@ mark{padding:1px 3px;border-radius:4px;color:var(--bone);background:linear-gradi
 .offer:hover::before{opacity:1}
 .offer h3{margin-top:34px;font-size:clamp(32px,3.7vw,56px);line-height:1;letter-spacing:-.042em;font-weight:790}
 .for{margin-top:12px;font-size:19px;color:var(--ash)}
+.offer .pr{margin-top:20px;color:var(--ash);font-size:clamp(16px,1.25vw,18.5px);line-height:1.4}.pr small{display:block;margin-top:6px;font-size:16px}.pr b{color:var(--bone);font-size:clamp(30px,2.7vw,42px);line-height:1.15;font-weight:770;letter-spacing:-.04em}
 .offer ul{display:grid;gap:12px;margin:28px 0 34px}
 .four .ico{display:none;width:100%;height:100%}:is(.rm,.no-js) .four .ico{display:block}
 #outils{overflow-x:clip}
