@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://onyx-api.ecomsia.fr" crossorigin>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX Ember","alternateName":"ONYX","description":"Claude, ChatGPT et une IA locale dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","url":"https://onyx.ecomsia.fr/","image":"https://onyx.ecomsia.fr/assets/og.png","publisher":{"@type":"Organization","name":"XTSR"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX BUSINESS","description":"Le pack entreprise d’ONYX : ONYX Team pour les employés, ONYX Core pour le serveur, ONYX Pilot pour le responsable, ONYX HQ pour le suivi.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","url":"https://onyx.ecomsia.fr/#business","publisher":{"@type":"Organization","name":"XTSR"}}]</script>
 <script>{const q=(s)=>matchMedia(s).matches;document.documentElement.className='js'+(q('(prefers-reduced-motion: reduce)')||q('(max-height:480px) and (orientation:landscape) and (pointer:coarse)')?' rm':'');}</script>
-<link rel="stylesheet" href="assets/site.css?v=7">
+<link rel="stylesheet" href="assets/site.css?v=8">
 <script src="assets/stone.js?v=9" defer></script>
 <script src="assets/site.js?v=12" defer></script>
 <script src="/assets/menu.js?v=1" defer></script>
@@ -269,12 +269,16 @@
     <article class="offer hq" data-gem="0"><div class="four" aria-hidden="true"><i class="slot" id="s-o0"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i></div><h3>ONYX Ember</h3><p class="for">Pour toi, sur ton Mac ou ton PC.</p>
       <ul><li>Claude, ChatGPT, IA par clé et IA locale</li><li>Documents, sites et programmes</li><li>La bibliothèque d’intégrations, et les tiennes</li><li>Les mises à jour automatiques</li></ul>
       <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20Ember">Demander le tarif</a>
-      <div class="dls"><p class="dl">Tu reçois ensuite ton lien personnel, pour Mac et Windows. <a href="/aide/#installer">Comment l’installer</a></p><p class="dl" id="relCap"></p></div></article>
+      <div class="dls"><p class="dl">Tu reçois ensuite ta clé, à coller juste en dessous. <a href="/aide/#installer">Comment l’installer</a></p><p class="dl" id="relCap"></p></div></article>
     <article class="offer pack" data-gem="1"><div class="four" aria-hidden="true"><i class="slot team" id="s-o1"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot core" id="s-o2"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot pilot" id="s-o3"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot hq" id="s-o4"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i></div><h3>ONYX BUSINESS</h3><p class="for">Pour votre équipe, sur votre serveur.</p>
       <ul><li>Team, Core et Pilot, avec notre suivi depuis HQ</li><li>L’installation et les réglages avec vous</li><li>Vos intégrations branchées sur mesure</li><li>La formation de l’équipe</li></ul>
       <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20BUSINESS%20pour%20mon%20entreprise">Demander un devis</a>
       <div class="dls"><p class="dl">Selon le nombre de postes et votre serveur.</p></div></article>
   </div>
+  <form class="cle" id="cle" action="https://onyx-api.ecomsia.fr/maj/cle" method="post">
+    <div><h3>Déjà une clé ?</h3><p>Elle ouvre le téléchargement d’ONYX Ember ou d’ONYX BUSINESS, pour Mac et Windows.</p></div>
+    <div class="cle-f"><input name="cle" required autocomplete="off" spellcheck="false" aria-label="Clé ou lien personnel" placeholder="ONYX-XXXX-XXXX-XXXX-XXXX"><button class="btn btn-main">Télécharger</button></div>
+  </form>
   <div class="news" id="news" hidden><h3>Nouveautés de la version <span id="newsVer"></span></h3><ul id="newsList"></ul><a href="/nouveautes/">Toutes les nouveautés</a></div>
 </section>
 

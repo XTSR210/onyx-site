@@ -583,3 +583,9 @@ html:not(.gl):not(.rm):not(.no-js) .slot,:is(.rm,.no-js) .last .lx .slot{backgro
 }
 .rm .mn-x{transition:none}
 @media (prefers-reduced-motion:reduce){.mn-in,.mn-x,.nav-m i{transition:none}}
+/* Téléchargement par clé */
+.cle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 44px;align-items:center;margin-top:18px;padding:30px 34px;border-radius:32px;background:rgba(240,232,255,.045);box-shadow:inset 0 0 0 1px rgba(240,232,255,.12);scroll-margin-top:22vh;text-align:left}
+.cle h3{font-size:clamp(22px,2.2vw,30px);line-height:1.1;letter-spacing:-.03em}.cle p{margin-top:6px;color:var(--ash,#a99fbd)}
+.cle-f{display:flex;gap:10px}.cle input{width:min(330px,34vw);padding:15px 18px;border:0;border-radius:14px;background:rgba(240,232,255,.07);box-shadow:inset 0 0 0 1px rgba(240,232,255,.18);color:inherit;font:600 16px ui-monospace,"SF Mono",Consolas,monospace;transition:box-shadow .3s}
+.cle input::placeholder{color:#8d83a3}.cle input:focus{outline:0;box-shadow:inset 0 0 0 2px #b77cf5}.cle .btn{border:0;font-family:inherit;cursor:pointer}
+@media(max-width:900px){.cle{grid-template-columns:minmax(0,1fr);padding:24px 20px;border-radius:24px}.cle-f{flex-wrap:wrap}.cle input,.cle .btn{width:100%}}
