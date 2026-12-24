@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://onyx-api.ecomsia.fr" crossorigin>
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX Ember","alternateName":"ONYX","description":"Claude, ChatGPT et une IA locale dans une seule app pour Mac et Windows. Elle écrit tes documents, crée tes sites et tes programmes, et travaille dans tes fichiers.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"fr","url":"https://onyx.ecomsia.fr/","image":"https://onyx.ecomsia.fr/assets/og.png","publisher":{"@type":"Organization","name":"XTSR"}},{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ONYX BUSINESS","description":"Le pack entreprise d’ONYX : ONYX Team pour les employés, ONYX Core pour le serveur, ONYX Pilot pour le responsable, ONYX HQ pour le suivi.","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows, Linux","inLanguage":"fr","url":"https://onyx.ecomsia.fr/#business","publisher":{"@type":"Organization","name":"XTSR"}}]</script>
 <script>{const q=(s)=>matchMedia(s).matches;document.documentElement.className='js'+(q('(prefers-reduced-motion: reduce)')||q('(max-height:480px) and (orientation:landscape) and (pointer:coarse)')?' rm':'');}</script>
-<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/site.css?v=9">
 <script src="assets/stone.js?v=9" defer></script>
 <script src="assets/site.js?v=12" defer></script>
 <script src="/assets/menu.js?v=1" defer></script>
@@ -42,7 +42,7 @@
     <button class="nav-p" id="mnBtn" type="button" aria-expanded="false" aria-controls="mn">Produits<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
     <a href="/integrations/">Intégrations</a><a href="/securite/">Sécurité</a><a href="/aide/">Aide</a>
   </nav>
-  <a class="nav-cta" href="/#obtenir">Obtenir ONYX</a>
+  <a class="nav-cta" href="/#obtenir">Installer ONYX</a>
   <button class="nav-m" id="mnTel" type="button" aria-expanded="false" aria-controls="mn" aria-label="Menu"><i></i><i></i></button>
   <i class="nav-bar" id="navBar" aria-hidden="true"></i>
 </header>
@@ -51,7 +51,7 @@
     <div class="mn-one"><a class="mn-a hq" href="/"><i class="mn-x" style="--x:url(/assets/x/hq.webp)"></i><span><b>ONYX Ember</b><small>Pour toi, sur ton ordinateur</small></span></a></div>
     <div class="mn-biz"><a class="mn-h" href="/business/">ONYX BUSINESS<small>Le pack pour les entreprises</small></a>
       <a class="mn-a team" href="/business/#team"><i class="mn-x" style="--x:url(/assets/x/team.webp)"></i><span><b>Team</b><small>L’app de chaque employé</small></span></a><a class="mn-a core" href="/business/#core"><i class="mn-x" style="--x:url(/assets/x/core.webp)"></i><span><b>Core</b><small>Le serveur, chez vous</small></span></a><a class="mn-a pilot" href="/business/#pilot"><i class="mn-x" style="--x:url(/assets/x/pilot.webp)"></i><span><b>Pilot</b><small>La console du responsable</small></span></a><a class="mn-a hq" href="/business/#hq"><i class="mn-x" style="--x:url(/assets/x/hq.webp)"></i><span><b>HQ</b><small>Notre suivi</small></span></a></div>
-    <div class="mn-more"><a href="/integrations/">Intégrations</a><a href="/securite/">Sécurité et données</a><a href="/aide/">Aide et installation</a><a href="/nouveautes/">Nouveautés</a><a class="mn-get" href="/#obtenir">Obtenir ONYX</a></div>
+    <div class="mn-more"><a href="/integrations/">Intégrations</a><a href="/securite/">Sécurité et données</a><a href="/aide/">Aide et installation</a><a href="/nouveautes/">Nouveautés</a><a class="mn-get" href="/#obtenir">Installer ONYX</a></div>
   </div>
 </div>
 <!-- /menu -->
@@ -82,7 +82,7 @@
       <p class="ember-label" aria-hidden="true"><span>E</span><span>M</span><span>B</span><span>E</span><span>R</span></p>
       <h1 class="h1"><span class="sr-only">ONYX Ember : </span><span class="w">Ton</span> <span class="w">atelier</span> <span class="w">d’IA,</span> <span class="w">sur</span> <span class="w">ton</span> <span class="w">ordinateur.</span></h1>
       <p class="lead up">Claude, ChatGPT et une IA locale dans une seule app. Elle écrit tes documents, crée tes sites et tes programmes, puis les essaie elle-même.</p>
-      <div class="ctas up"><a class="btn btn-main" href="#obtenir">Obtenir ONYX</a><a class="btn btn-ghost" href="#direct">Voir l’IA travailler</a></div>
+      <div class="ctas up"><a class="btn btn-main" href="#obtenir">Installer ONYX</a><a class="btn btn-ghost" href="#direct">Voir l’IA travailler</a></div>
       <p class="caption up" id="heroCap">Pour Mac et Windows</p>
     </div>
     <i class="hint" id="hint" aria-hidden="true"></i>
@@ -265,26 +265,27 @@
 <!-- Obtenir ONYX -->
 <section class="sec get" id="obtenir">
   <h2 class="h2">Deux façons d’avoir ONYX.</h2>
+  <form class="cle" id="cle" action="https://onyx-api.ecomsia.fr/maj/cle" method="post">
+    <div><h3>Installer ONYX</h3><p>Une <b>clé d’authentification</b> est obligatoire, pour ONYX Ember comme pour ONYX BUSINESS. Elle se colle ici, puis le téléchargement démarre, sur Mac ou Windows.</p></div>
+    <div class="cle-f"><input name="cle" required autocomplete="off" spellcheck="false" aria-label="Clé d’authentification ou lien personnel" placeholder="ONYX-XXXX-XXXX-XXXX-XXXX"><button class="btn btn-main">Installer</button><p>Pas encore de clé ? <a href="mailto:contact@ecomsia.fr?subject=Ma%20cl%C3%A9%20ONYX">Recevoir la mienne</a></p></div>
+  </form>
   <div class="offers">
     <article class="offer hq" data-gem="0"><div class="four" aria-hidden="true"><i class="slot" id="s-o0"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i></div><h3>ONYX Ember</h3><p class="for">Pour toi, sur ton Mac ou ton PC.</p>
       <ul><li>Claude, ChatGPT, IA par clé et IA locale</li><li>Documents, sites et programmes</li><li>La bibliothèque d’intégrations, et les tiennes</li><li>Les mises à jour automatiques</li></ul>
-      <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20Ember">Demander le tarif</a>
-      <div class="dls"><p class="dl">Tu reçois ensuite ta clé, à coller juste en dessous. <a href="/aide/#installer">Comment l’installer</a></p><p class="dl" id="relCap"></p></div></article>
+      <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20Ember">Recevoir ma clé</a>
+      <div class="dls"><p class="dl">La clé d’authentification est demandée pour l’installer. <a href="/aide/#installer">Comment l’installer</a></p><p class="dl" id="relCap"></p></div></article>
     <article class="offer pack" data-gem="1"><div class="four" aria-hidden="true"><i class="slot team" id="s-o1"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot core" id="s-o2"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot pilot" id="s-o3"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i><i class="slot hq" id="s-o4"><svg class="ico" aria-hidden="true"><use href="#x"/></svg></i></div><h3>ONYX BUSINESS</h3><p class="for">Pour votre équipe, sur votre serveur.</p>
       <ul><li>Team, Core et Pilot, avec notre suivi depuis HQ</li><li>L’installation et les réglages avec vous</li><li>Vos intégrations branchées sur mesure</li><li>La formation de l’équipe</li></ul>
-      <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20BUSINESS%20pour%20mon%20entreprise">Demander un devis</a>
-      <div class="dls"><p class="dl">Selon le nombre de postes et votre serveur.</p></div></article>
+      <a class="btn btn-main" href="mailto:contact@ecomsia.fr?subject=ONYX%20BUSINESS%20pour%20mon%20entreprise">Donner ONYX à mon équipe</a>
+      <div class="dls"><p class="dl">Une clé d’authentification pour toute l’entreprise, demandée à l’installation. Le prix dépend du nombre de postes et de votre serveur.</p></div></article>
   </div>
-  <form class="cle" id="cle" action="https://onyx-api.ecomsia.fr/maj/cle" method="post">
-    <div><h3>Déjà une clé ?</h3><p>Elle ouvre le téléchargement d’ONYX Ember ou d’ONYX BUSINESS, pour Mac et Windows.</p></div>
-    <div class="cle-f"><input name="cle" required autocomplete="off" spellcheck="false" aria-label="Clé ou lien personnel" placeholder="ONYX-XXXX-XXXX-XXXX-XXXX"><button class="btn btn-main">Télécharger</button></div>
-  </form>
   <div class="news" id="news" hidden><h3>Nouveautés de la version <span id="newsVer"></span></h3><ul id="newsList"></ul><a href="/nouveautes/">Toutes les nouveautés</a></div>
 </section>
 
 <section class="sec faq" id="questions">
   <div class="faq-s"><h2 class="h2">Questions fréquentes</h2><i class="slot" id="s-q" aria-hidden="true"></i></div>
   <div class="faq-l">
+    <details><summary>Comment installer ONYX ?</summary><p>Avec une clé d’authentification, obligatoire pour ONYX Ember comme pour ONYX BUSINESS. Colle-la dans « Installer ONYX » : le téléchargement démarre, pour Mac ou Windows. Pas encore de clé ? Écris-nous à contact@ecomsia.fr.</p></details>
     <details><summary>ONYX est-il gratuit ?</summary><p>Non. ONYX Ember et ONYX BUSINESS sont payants : écris-nous pour connaître le tarif. Avec Claude ou ChatGPT, tu utilises en plus ton propre compte ou ta clé.</p></details>
     <details><summary>Mes données restent-elles privées ?</summary><p>Avec l’IA locale, tout reste sur ton ordinateur. Avec Claude ou ChatGPT, tes messages partent chez eux, selon leurs conditions. Dans ONYX BUSINESS, les modèles tournent sur le serveur de l’entreprise ; les IA en ligne sont une option que vous activez.</p></details>
     <details><summary>Quel ordinateur faut-il ?</summary><p>Un Mac avec puce Apple (M1 ou plus récent) ou un PC sous Windows 10 ou 11. Pour l’IA locale, ONYX te dit quels modèles tournent bien sur ta machine.</p></details>
@@ -297,7 +298,7 @@
 <section class="pin last" id="fin" style="--len:210" aria-label="Commencer avec ONYX">
   <div class="stick">
     <div class="word" id="endWord" aria-hidden="true"><span class="lt lo"><svg viewBox="0 0 112 100"><path fill="url(#gHi)" fill-rule="evenodd" d="M50 0h12a50 50 0 0 1 0 100H50A50 50 0 0 1 50 0zM50 22h12a28 28 0 0 1 0 56H50a28 28 0 0 1 0-56z"/></svg></span><span class="lt ln"><svg viewBox="0 0 112 100"><path fill="url(#gHi)" d="M0 100V0h29l61 71V0h22v100H83L22 29v71z"/></svg></span><span class="lt ly"><svg viewBox="0 0 112 100"><path fill="url(#gHi)" d="M0 0h28l28 34.2L84 0h28L67 55v45H45V55z"/></svg></span><span class="lt lx"><i class="slot" id="s-end"></i></span></div>
-    <div class="last-t" id="endT"><h2 class="h2">Donne-lui sa première mission.</h2><div class="ctas"><a class="btn btn-main" href="#obtenir">Obtenir ONYX</a><a class="btn btn-ghost" href="mailto:contact@ecomsia.fr">Nous écrire</a></div></div>
+    <div class="last-t" id="endT"><h2 class="h2">Donne-lui sa première mission.</h2><div class="ctas"><a class="btn btn-main" href="#obtenir">Installer ONYX</a><a class="btn btn-ghost" href="mailto:contact@ecomsia.fr">Nous écrire</a></div></div>
   </div>
 </section>
 </main>
