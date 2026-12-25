@@ -431,7 +431,7 @@ details[open] p{animation:rise .5s var(--ease)}
 .last .ctas{margin-top:30px}.js:not(.rm) #endT{opacity:0;visibility:hidden}
 .foot{position:relative;max-width:1260px;margin:0 auto;padding:30px 32px 46px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;color:var(--ash);font-size:15px}
 .foot-b{display:flex;align-items:center;gap:11px;color:var(--bone);font-weight:650}.foot-b .ico{width:20px;height:20px}
-.foot nav{display:flex;flex-wrap:wrap;gap:6px 24px;margin-left:auto}.foot nav a{text-decoration:none;padding:6px 0}.foot nav a:hover{color:var(--bone)}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 24px;margin-left:auto}.foot nav a,.foot nav button{text-decoration:none;padding:6px 0}.foot nav button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}.foot nav :is(a,button):hover{color:var(--bone)}
 .foot p{flex-basis:100%;font-size:14px;color:var(--ash-2)}
 
 /* Un trait de lumière traverse chaque titre quand il arrive */
@@ -584,7 +584,7 @@ html:not(.gl):not(.rm):not(.no-js) .slot,:is(.rm,.no-js) .last .lx .slot{backgro
   .mn-on{overflow:hidden}
 }
 .rm .mn-x{transition:none}
-@media (prefers-reduced-motion:reduce){.mn-in,.mn-x,.nav-m i{transition:none}}
+.rm :is(.mn-in,.mn-x,.nav-m i){transition:none}
 /* Téléchargement par clé */
 .cle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 44px;align-items:center;margin:34px 0 18px;padding:30px 34px;border-radius:32px;background:rgba(240,232,255,.045);box-shadow:inset 0 0 0 1px rgba(240,232,255,.12);scroll-margin-top:22vh;text-align:left}
 .cle h3{font-size:clamp(22px,2.2vw,30px);line-height:1.1;letter-spacing:-.03em}.cle p{margin-top:6px;color:var(--ash,#a99fbd)}

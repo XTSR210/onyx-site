@@ -2,14 +2,14 @@
    Sans JavaScript, les mêmes boutons ouvrent un e-mail. */
 (() => {
   'use strict';
-  const API = 'https://onyx-api.ecomsia.fr/v1/demande', MAIL = 'contact@ecomsia.fr', T = window.TARIFS, root = document.documentElement, rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const API = 'https://onyx-api.ecomsia.fr/v1/demande', MAIL = 'contact@ecomsia.fr', T = window.TARIFS, root = document.documentElement, rm = root.classList.contains('rm');
   const S = { product: '', seats: 10, billing: 'year', options: [], os: '', cf: false, step: 0, at: 0, v: { name: '', company: '', email: '', phone: '', message: '' }, busy: false };
   const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const biz = () => S.product === 'business', say = (tu, vous) => (biz() ? vous : tu), nf = (n) => Number(n).toLocaleString('fr-FR');
   // Le X d'ONYX : la lumière part du centre, puis la pierre pousse le long. Toujours entier, jamais en morceaux.
   const X = (c) => `<span class="ax ${c}" aria-hidden="true"><svg class="ax-s" viewBox="-4 -4 108 108"><polygon fill="#cfc8e2" points="0,0 0,26.4 73.6,100 100,100"/><polygon fill="#0c0812" points="0,0 26.4,0 100,73.6 100,100"/><polygon fill="#cfc8e2" points="0,100 26.4,100 100,26.4 100,0"/><polygon fill="#0c0812" points="0,100 0,73.6 73.6,0 100,0"/></svg><svg class="ax-l" viewBox="-4 -4 108 108">${[[0, 0], [100, 0], [0, 100], [100, 100]].map(([x, y]) => `<line x1="50" y1="50" x2="${x}" y2="${y}" pathLength="1"/>`).join('')}</svg></span>`;
   let css = null, d = null, from = null, box = null;
-  const style = () => (css ||= new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/ask.css?v=2'; l.onload = l.onerror = ok; document.head.append(l); }));
+  const style = () => (css ||= new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/ask.css?v=3'; l.onload = l.onerror = ok; document.head.append(l); }));
 
   const STEPS = [
     () => `<h2 tabindex="-1">Qu’est-ce qu’on installe ?</h2><div class="ak-two">

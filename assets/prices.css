@@ -80,4 +80,4 @@
   .tf{padding:17vh 24px 0}.tf th,.tf td{height:66px;padding:0 5px;font-size:16px}.tf tbody :is(th,td){white-space:nowrap}.tf thead th{font-size:14px;line-height:1.25}.tf-b{width:32%}.tf-b i{left:5px;width:calc((100% - 10px)*var(--w));height:42px;margin-top:-21px;border-radius:12px}.tf-b b{padding-left:9px}
   .tf-g{grid-template-columns:minmax(0,1fr);gap:46px}.tf-g .no h3{margin-top:0}
 }
-@media (prefers-reduced-motion:reduce){.cf *,.cf *::before,.cf *::after{animation:none!important;transition:none!important}}
+.rm .cf *,.rm .cf *::before,.rm .cf *::after{animation:none!important;transition:none!important}

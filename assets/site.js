@@ -345,7 +345,8 @@
   addEventListener('scroll', kick, { passive: true }); addEventListener('resize', () => {
     if (leaving || touch && innerWidth === vw) return;
     // Téléphone couché : l'écran est trop bas pour les scènes épinglées. La page repart en version simple, à la même section, et inversement.
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(max-height:480px) and (orientation:landscape) and (pointer:coarse)').matches !== rm) {
+    let calme = 0; try { calme = localStorage.calme; } catch {}
+    if (!calme && matchMedia('(max-height:480px) and (orientation:landscape) and (pointer:coarse)').matches !== rm) {
       leaving = true; const at = tops.filter((t) => t[0] <= sy + vh * .4).pop(); history.scrollRestoration = 'manual'; history.replaceState({ at: back || (at ? at[1] : 'top') }, '', location.pathname); location.reload(); return;
     }
     measure(); kick();

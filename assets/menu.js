@@ -26,3 +26,9 @@
   mn.addEventListener('focusout', (e) => { if (open && !small() && e.relatedTarget && !mn.contains(e.relatedTarget) && !nav.contains(e.relatedTarget)) set(false); });
   addEventListener('pageshow', () => set(false)); matchMedia('(max-width:819px)').addEventListener('change', () => set(false));
 })();
+// Le site garde ses animations même si l'ordinateur les a coupées (choix du propriétaire, 25 déc. 2026). Celui qu'elles gênent les coupe ici, pour ce site.
+(() => {
+  const n = document.querySelector('.foot nav'); let c; try { c = localStorage.calme; } catch { return; } if (!n) return;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = c ? 'Remettre les animations' : 'Couper les animations';
+  b.addEventListener('click', () => { if (c) localStorage.removeItem('calme'); else localStorage.calme = '1'; location.reload(); }); n.append(b);
+})();

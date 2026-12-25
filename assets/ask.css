@@ -82,4 +82,4 @@
   .ak footer .btn{flex:1;padding:0 14px}.ak footer .btn-main{flex:2}.ak-ok .ctas{width:100%}.ak-ok .btn{width:100%}
 }
 @media (max-height:640px) and (min-width:821px){.ak h2{font-size:clamp(30px,4vw,46px)}.ak-n input{font-size:84px}.ak-n{margin-top:12px}.ak-os{margin-top:14px}}
-@media (prefers-reduced-motion:reduce){.ask,.ask *,.ask *::before,.ask *::after{animation:none!important;transition:none!important}}
+.rm .ask,.rm .ask *,.rm .ask *::before,.rm .ask *::after{animation:none!important;transition:none!important}
