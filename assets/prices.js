@@ -22,6 +22,8 @@
     lit = to; more.hidden = n <= CELLS; more.textContent = `et ${nf(n - CELLS)} de plus`;
   }
 
+  // Paiement en ligne : ouvert quand ONYX HQ a relié Stripe. Sinon, la demande part comme avant.
+  let live = 0; const PAY = 'https://onyx-api.ecomsia.fr/maj/', note = document.querySelector('.cf-note'), calm = note.innerHTML; fetch(`${PAY}paiement.json`).then((r) => r.json()).then((d) => { if (d.ember) { live = d.days; draw(); } }).catch(() => {});
   let off = 0, was = '', say = 0, ready = false;
   function draw() {
     const biz = S.product === 'business', q = T.quote(S), other = (k) => T.quote({ ...S, billing: k }), year = q.billing === 'year'; if (biz) S.seats = q.seats;
@@ -41,7 +43,8 @@
     const e = $('cfOff'); e.hidden = !biz || !q.off; e.textContent = `−${q.off} %`; if (biz && q.off > off && !rm) { for (const [x, c] of [[e, 'pop'], [$('total'), 'ray']]) { x.classList.remove(c); void x.offsetWidth; x.classList.add(c); } } off = biz ? q.off : 0;
     const li = (a, b, s = '') => `<li><span>${a}${s ? `<small>${s}</small>` : ''}</span><b>${b}</b></li>`;
     $('cfLines').innerHTML = biz ? li(`${nf(q.seats)} ordinateurs`, eur(q.license), `${eur(q.unit)} chacun${q.off ? `, au lieu de ${eur(B[q.billing])}` : ''}`) + (q.support ? li('Assistance prioritaire', eur(q.support), 'par mois') : '') + (q.once ? li('Installation et formation', eur(q.once), 'une seule fois') : '') : li('Une clé', `${E.seats} ordinateurs`, 'Mac et Windows') + (year ? li('Au lieu de', eur(E.month * 12), '12 mois payés un par un') : '');
-    $('cfGo').textContent = biz ? 'Recevoir cette offre' : 'Recevoir ma clé';
+    const now = !biz && live; $('cfGo').textContent = biz ? 'Recevoir cette offre' : now ? `Essayer ${live} jours gratuitement` : 'Recevoir ma clé';
+    note.innerHTML = now ? `Rien à payer pendant ${live} jours, puis ${eur(q.price)} ${per}. On arrête d’un clic, quand on veut. <a href="/#cle">J’ai déjà une clé</a>` : calm;
     const m = $('cfMini'); m.querySelector('b').textContent = eur(main) + (biz ? ' HT' : ''); m.querySelector('span').textContent = per + (biz ? `, ${nf(q.seats)} ordinateurs` : '');
     clearTimeout(say); say = setTimeout(() => { $('cfSay').textContent = `${eur(main)} ${per}${biz ? ` hors taxes, pour ${nf(q.seats)} ordinateurs` : ''}`; }, 700);
     if (ready) history.replaceState(history.state, '', `#${S.product}${biz ? `-${q.seats}` : ''}${year ? '' : '-mois'}`);
@@ -60,7 +63,10 @@
     const b = e.target.closest('[data-seats],[data-add]'); if (!b || b.closest('dialog')) return;
     seats(b.dataset.add ? S.seats + Number(b.dataset.add) : Number(b.dataset.seats)); if (b.closest('table')) box.scrollIntoView({ behavior: rm ? 'auto' : 'smooth' });
   });
-  $('cfGo').addEventListener('click', (e) => window.onyxAsk({ ...S, options: S.product === 'business' ? S.options : [] }, e.currentTarget));
+  $('cfGo').addEventListener('click', (e) => {
+    if (S.product === 'ember' && live) { const go = Object.assign(document.createElement('form'), { method: 'post', action: `${PAY}achat` }); go.append(Object.assign(document.createElement('input'), { type: 'hidden', name: 'by', value: S.billing })); document.body.append(go); return go.submit(); }
+    window.onyxAsk({ ...S, options: S.product === 'business' ? S.options : [] }, e.currentTarget);
+  });
   // Lien direct : /tarifs/#business-50, /tarifs/#ember, /tarifs/#business-12-mois.
   const go = () => { const h = /^#(business|ember)(?:-(\d+))?(-mois)?$/.exec(location.hash); if (!h) return; S.product = h[1]; if (h[2]) S.seats = Number(h[2]); S.billing = h[3] ? 'month' : 'year'; f.elements.product.value = S.product; f.elements.billing.value = S.billing; };
   addEventListener('hashchange', () => { go(); draw(); });

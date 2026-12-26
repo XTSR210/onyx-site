@@ -2,7 +2,7 @@
 <html lang="fr" class="no-js">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oVJiG+b31UtGY9k7DN4PABeRhhqdC7Jb0QtggQEVMoA=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://onyx-api.ecomsia.fr https://cloudflareinsights.com; frame-src 'self'; form-action 'self' https://onyx-api.ecomsia.fr https://*.githubusercontent.com; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oVJiG+b31UtGY9k7DN4PABeRhhqdC7Jb0QtggQEVMoA=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://onyx-api.ecomsia.fr https://cloudflareinsights.com; frame-src 'self'; form-action 'self' https://onyx-api.ecomsia.fr https://checkout.stripe.com https://*.githubusercontent.com; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tarifs d’ONYX : composez, le prix s’affiche en direct</title>
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/assets/prices.css?v=2">
 <script src="/assets/tarifs.js?v=1" defer></script>
 <script src="/assets/ask.js?v=3" defer></script>
-<script src="/assets/prices.js?v=1" defer></script>
+<script src="/assets/prices.js?v=2" defer></script>
 <script src="/assets/page.js?v=2" defer></script>
 <script src="/assets/menu.js?v=2" defer></script>
 </head>
@@ -58,7 +58,7 @@
 <section class="cf biz" id="composer">
   <form class="cf-l" id="cf" novalidate>
     <h1>Composer son ONYX.</h1>
-    <p class="lead">Chaque choix change le prix en direct. Rien ne se paie ici.</p>
+    <p class="lead">Chaque choix change le prix en direct.</p>
     <div class="cf-m" id="cfMini" aria-hidden="true"><p><b></b><span></span></p><a class="btn btn-main" href="#total" tabindex="-1">Continuer</a></div>
     <fieldset><legend>Pour qui ?</legend><div class="cf-two">
       <label class="cf-o"><input type="radio" name="product" value="ember"><span class="cf-xs"><i style="--x:url(/assets/x/hq.webp)"></i></span><span class="cf-t"><b>ONYX Ember</b><small>Pour une personne, sur son ordinateur</small></span></label>
@@ -97,8 +97,8 @@
 <section class="faq2" id="questions"><h2 class="h2 rv">Avant de choisir</h2>
   <details><summary>Faut-il payer une IA en plus ?</summary><p>Pas forcément. L’IA locale tourne sur l’ordinateur ou sur le serveur, sans abonnement. Avec Claude, ChatGPT ou une autre IA en ligne, c’est votre compte ou votre clé, payé chez eux.</p></details>
   <details><summary>Peut-on ajouter des ordinateurs plus tard ?</summary><p>Oui. La même clé en accepte davantage, et la remise suit le nouveau total.</p></details>
-  <details><summary>Comment se passe le paiement ?</summary><p>Rien ne se paie sur ce site. La réponse à votre demande donne les moyens de paiement et la facture.</p></details>
-  <details><summary>Peut-on arrêter ?</summary><p>Oui. Au mois, la clé s’arrête à la fin du mois payé. À l’année, elle va jusqu’à sa date de fin. Rien ne se renouvelle tout seul.</p></details>
+  <details><summary>Comment se passe le paiement ?</summary><p>Pour ONYX Ember, par carte, sur la page sécurisée de Stripe : les 4 premiers jours sont gratuits. Si le paiement en ligne n’est pas encore ouvert, la réponse à votre demande donne la marche à suivre. Pour ONYX BUSINESS, vous recevez un lien de paiement déjà rempli, ou un devis.</p></details>
+  <details><summary>Peut-on arrêter ?</summary><p>Oui, en quelques clics : <a href="https://onyx-api.ecomsia.fr/maj/compte">gérer ou arrêter mon abonnement</a>. ONYX reste ouvert jusqu’à la fin de la période payée. Sans abonnement en ligne, rien ne se renouvelle : la clé s’arrête à sa date de fin.</p></details>
   <details><summary>Les prix sont-ils hors taxes ?</summary><p>ONYX BUSINESS est affiché hors taxes. Pour ONYX Ember, c’est le prix total à payer.</p></details>
 </section>
 
